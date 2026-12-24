@@ -78,7 +78,7 @@ The schedule doesn't need them, and the rating already says how the attempt went
 
 ### Step 2 · Saving and reading attempts in `coach.py`
 
-**What it does so far:** `coach.py` creates the `attempts` table, saves an attempt and prints every row.
+**What it does so far:** `save_attempt()` saves one attempt with today's date, and `get_attempts()` returns them all. Each opens its own connection through a `connect()` helper that also creates the table if it is missing.
 
 **1. What is SQL injection, and how do you avoid it?**
 It is when input is run as a database command. I pass values using `?` placeholders, so they are always treated as data.
@@ -89,10 +89,24 @@ It makes the changes permanent. Without it, my program could see its new row whi
 **3. What problems did you hit, and how did you fix them?**
 - **Forgot `commit`.** I found it by running the program twice: the second run should have shown two rows. Fix: `db.commit()` after the insert.
 - **Empty attempts were accepted.** A row with every column empty went in without an error. Fix: `NOT NULL` on the five required columns.
-- **The date was `"24 Dec"`.** That doesn't sort as a date. Fix: year-month-day text, like `2026-12-24`.
+- **The date was `"24 Dec"`.** That doesn't sort as a date. Fix: Python writes it with `date.today().isoformat()`, like `2026-12-24`.
+- **One shared connection, closed at the end.** Any call after `db.close()` failed with "Cannot operate on a closed database". Fix: each function opens and closes its own connection.
+- **Test code ran on import.** When another file imported `coach.py`, the import saved a made-up attempt and closed the connection, so that file's first call failed. It showed up in a test with a small file that imports `coach.py`, as the server will. Fix: put the test lines under `if __name__ == "__main__":`.
 
 **4. You added `NOT NULL`, but the old table didn't change. Why?**
 `CREATE TABLE IF NOT EXISTS` does nothing when the table already exists. My data was made up, so I deleted `coach.db` and let the program create it again. With real data I'd keep, I would change the table with a migration, such as `ALTER TABLE`.
+
+**5. Why does each function open its own connection?**
+So it works whenever it is called. With one connection opened at the top and closed at the bottom, any later call failed. Opening SQLite only opens a file, so it is cheap. A small `connect()` helper creates the table if it's missing, so that setup isn't written twice.
+
+**6. What does `if __name__ == "__main__":` do?**
+Python sets `__name__` to `"__main__"` when you run a file directly, and to the module's name, here `"coach"`, when another file imports it. So code under that line runs only when I run the file myself, not when the server imports it.
+
+**7. Why not `with sqlite3.connect(...) as db:`?**
+For `sqlite3`, the `with` block commits or rolls back for you, but it does not close the connection. You still need `db.close()`.
+
+**8. What happens if someone saves an attempt without a title?**
+SQLite refuses it with `NOT NULL constraint failed: attempts.title`, and nothing is saved.
 
 *More questions are added when this step is done.*
 

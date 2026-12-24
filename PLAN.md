@@ -68,7 +68,7 @@ These are estimates for someone new to all of this. We will correct them after P
 - [x] Create `coach.py`, which opens `coach.db` and creates the table
 - [x] Insert one made-up attempt
 - [x] Read all attempts back and print them
-- [ ] Split the code into functions: one saves, one reads
+- [x] Split the code into functions: one saves, one reads
 - [ ] Read attempts for a single topic, such as "DP"
 - [ ] Decide what happens with a bad rating, such as "banana"
 
@@ -90,6 +90,7 @@ These are estimates for someone new to all of this. We will correct them after P
 - [ ] Install `python3-venv` and create a virtual environment
 - [ ] Install the MCP library for Python
 - [ ] Make a tiny server with one "hello" tool and call it from Claude Code
+- [ ] Make `coach.py` find `coach.db` whichever folder it is started from
 - [ ] Add the real tools: `log_attempt`, `due_today`, `get_history`
 - [ ] Write clear tool descriptions, because Claude chooses tools by reading them
 - [ ] Write the coaching rules: hints only, never the full solution
