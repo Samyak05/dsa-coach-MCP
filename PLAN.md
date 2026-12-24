@@ -57,8 +57,8 @@ These are estimates for someone new to all of this. We will correct them after P
 - [x] Study two similar projects and decide what to do differently
 - [x] Read sections 1 to 4 of `NOTES.md`
 - [x] Type out and run the two book examples in `NOTES.md`
-- [ ] Turn the folder into a git repository
-- [ ] Add a `.gitignore` so `coach.db` is never uploaded
+- [x] Turn the folder into a git repository
+- [x] Add a `.gitignore` so `coach.db` is never uploaded
 
 **Done when:** you can explain the diagram above to a friend without looking.
 
@@ -110,7 +110,8 @@ These are estimates for someone new to all of this. We will correct them after P
 - [ ] Write the README: the problem, a diagram, how to run it
 - [ ] Credit the Reddit thread that inspired it
 - [ ] Record a demo of about 2 minutes
-- [ ] Put it on GitHub, after checking that no personal data is included
+- [ ] Make the GitHub repo public, after checking that no personal data is included
+- [ ] Decide whether `CLAUDE.md`, `NOTES.md` and `PLAN.md` stay in the public repo
 - [ ] Write 2-3 resume lines that claim only what you built
 - [ ] Do a mock interview about the project with Claude
 

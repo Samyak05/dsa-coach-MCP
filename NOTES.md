@@ -239,6 +239,20 @@ The method is called SM-2. It was made for the SuperMemo program, and Anki's old
 
 In this recipe, the ease changes *after* the new wait is worked out. So on the day you say "hard", you get the same wait as if you had said "good". The rating only shows up from the review after that. You will choose your own rule in Phase 2, and having a reason for it is a good interview answer.
 
+### My practice: Valid Parentheses
+
+Worked out by hand on 24 December 2026. I tried it on 23 December and rated my attempts good, good, hard, good.
+
+| Date | You said | Streak | Wait | Ease | Next date |
+|---|---|---|---|---|---|
+| 23 Dec | good | 1 | 1 | 2.5 | 24 Dec |
+| 24 Dec | good | 2 | 6 | 2.5 | 30 Dec |
+| 30 Dec | hard | 3 | 15 | 2.35 | 14 Jan |
+| 14 Jan | good | 4 | 15 x 2.35 = 35.25, so 35 | 2.35 | 18 Feb |
+
+- **Did "hard" change the wait that day?** No. It gives the same 15 days as "good", because the wait uses the ease from before the attempt.
+- **My slip:** on my first try I wrote the ease in row 3 as 1.35 instead of 2.35. That moved the next review by about two weeks, and nothing warned me. This is why code calculates the dates and tests check them.
+
 ### Dates in Python
 
 ```python
