@@ -150,11 +150,26 @@ To 12. When a number is exactly halfway, `round` picks the even neighbour, so `r
 - **Bad ratings were scheduled silently.** "banana" was treated as "good", and so was " Hard " with spaces, which is a real rating giving the wrong result with no error. Fix: I moved the cleanup and check into one `clean_rating()` helper, used by both `save_attempt` and `schedule`, so the two can't disagree.
 - **A test that printed nothing.** My "banana" test was in a `try`, so when no error was raised it printed nothing, and I almost missed it. Lesson: when a test prints nothing, check that it actually ran.
 
+### Step 2 · Tests for `schedule`
+
+**What it does:** `test_coach.py` uses Python's built-in `unittest` module. Six tests check `schedule`: a full sequence (good, good, hard, good), "again", "easy", the 1.3 ease floor, a bad rating, and a rating with spaces and capitals. Run them with `python3 -m unittest -v`.
+
+**1. How did you test the schedule?**
+With `unittest`. Each test calls `schedule` with fixed numbers and compares the result with values I worked out by hand, using `assertEqual`. For a bad rating, `assertRaises(ValueError)` checks that it is refused. Because `schedule` is a pure function, the tests need no database.
+
+**2. Why work out the expected values by hand instead of copying what the code prints?**
+If I copy the output, the test passes even when the code is wrong, so it only repeats the bug. A hand-worked answer is an independent check.
+
+**3. How do you know your floor test really tests the floor?**
+It starts from ease 1.4 and says "again", which takes away 0.20. Without the floor the result would be 1.2, so the test would fail. A test only proves something if it would fail when that thing is missing.
+
+**4. What problems did you hit, and how did you fix them?**
+- **The first test failed, and the test was wrong, not the code.** I took the expected values from my hand-worked table in the notes, but that table used the old rule, where "hard" multiplied by the ease (15 days, then 35). We had since changed it to x 1.2. Fix: I worked the values out again with the new rule (6 x 1.2 = 7.2, so 7, then 7 x 2.35 = 16.45, so 16) and updated the notes. Lesson: when a test fails, check the expected value as well as the code.
+
 ---
 
 ## Still to answer
 
-- How did you test the schedule? *(Phase 2)*
 - How does Claude decide which tool to call? *(Phase 3)*
 - What was the hardest bug? *(Phase 4)*
 - What would you change if 10,000 people used it? *(Phase 5)*

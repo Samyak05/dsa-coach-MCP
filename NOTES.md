@@ -263,6 +263,7 @@ After you try a problem, you rate it: again (couldn't solve it), hard, good or e
    - streak 1: wait 1 day
    - streak 2: wait 6 days
    - streak 3 or more: new wait = old wait x ease, rounded
+   - **Our change (chosen in Phase 2):** from streak 3, "hard" gives old wait x 1.2 instead, as Anki does. See "Something to think about" below.
 3. **Then change the ease:** hard takes away 0.15, good leaves it, easy adds 0.15.
 4. **Ease never goes below 1.3.**
 5. **Next review date** = today + wait.
@@ -310,6 +311,8 @@ The method is called SM-2. It was made for the SuperMemo program, and Anki's old
 
 In this recipe, the ease changes *after* the new wait is worked out. So on the day you say "hard", you get the same wait as if you had said "good". The rating only shows up from the review after that. You will choose your own rule in Phase 2, and having a reason for it is a good interview answer.
 
+**What I chose:** from streak 3, "hard" multiplies the wait by 1.2 instead of by the ease, so "hard" brings the problem back sooner on the same day I say it. Anki does the same.
+
 ### My practice: Valid Parentheses
 
 Worked out by hand on 24 December 2026. I tried it on 23 December and rated my attempts good, good, hard, good.
@@ -321,7 +324,17 @@ Worked out by hand on 24 December 2026. I tried it on 23 December and rated my a
 | 30 Dec | hard | 3 | 15 | 2.35 | 14 Jan |
 | 14 Jan | good | 4 | 15 x 2.35 = 35.25, so 35 | 2.35 | 18 Feb |
 
-- **Did "hard" change the wait that day?** No. It gives the same 15 days as "good", because the wait uses the ease from before the attempt.
+- **Did "hard" change the wait that day?** Not with this recipe. It gives the same 15 days as "good", because the wait uses the ease from before the attempt.
+
+**After the rule change (hard x 1.2), rows 3 and 4 become:**
+
+| Date | You said | Streak | Wait | Ease | Next date |
+|---|---|---|---|---|---|
+| 30 Dec | hard | 3 | 6 x 1.2 = 7.2, so 7 | 2.35 | 6 Jan |
+| 6 Jan | good | 4 | 7 x 2.35 = 16.45, so 16 | 2.35 | 22 Jan |
+
+Now "hard" gives 7 days instead of 15. These are the values `test_coach.py` checks.
+
 - **My slip:** on my first try I wrote the ease in row 3 as 1.35 instead of 2.35. That moved the next review by about two weeks, and nothing warned me. This is why code calculates the dates and tests check them.
 
 ### Dates in Python

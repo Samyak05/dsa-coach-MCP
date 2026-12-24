@@ -76,7 +76,7 @@ At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is
 
 - [x] Work out three review dates by hand, on paper
 - [x] Write a function that takes a rating and returns the next wait in days
-- [ ] Write tests for it, including "again" and the lowest allowed ease
+- [x] Write tests for it, including "again" and the lowest allowed ease
 - [ ] Save the next review date with each attempt
 - [ ] Write `due_today`, which lists the problems to review now
 - [ ] Decide the order: overdue reviews first, or new problems first?
