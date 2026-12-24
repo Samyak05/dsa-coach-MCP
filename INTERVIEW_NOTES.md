@@ -129,6 +129,29 @@ Once, in `RATINGS` at the top of `coach.py`. The check uses it now, and the sche
 
 ---
 
+## Phase 2 · Schedule reviews
+
+### Step 1 · The `schedule` function
+
+**What it does:** `schedule(streak, wait, ease, rating)` takes a problem's current state and a new rating, and returns the new streak, wait and ease. It doesn't touch the database.
+
+**1. Why is the schedule a separate function that doesn't touch the database?**
+Its result depends only on its inputs, which makes it a pure function. I can test it with plain numbers, without creating a database, and the same inputs always give the same answer.
+
+**2. Why do you round the ease to 2 decimal places?**
+Computers store decimals in binary, so numbers like 0.15 aren't stored exactly, and tiny errors build up. After three "hard" ratings the ease came out as `2.0500000000000003` instead of `2.05`. Rounding keeps it clean and makes exact comparisons in tests work. The classic example is `0.1 + 0.2`, which gives `0.30000000000000004`.
+
+**3. How does Python round 12.5?**
+To 12. When a number is exactly halfway, `round` picks the even neighbour, so `round(13.5)` is 14. This is called banker's rounding.
+
+**4. What problems did you hit, and how did you fix them?**
+- **The wait wasn't rounded.** "hard" gave `7.199999999999999` days, and the next multiplication built on that error, giving almost 17 instead of 16. Fix: `round()` the wait every time it is multiplied.
+- **The ease drifted,** as in question 2. Fix: `round(ease, 2)` when returning it.
+- **Bad ratings were scheduled silently.** "banana" was treated as "good", and so was " Hard " with spaces, which is a real rating giving the wrong result with no error. Fix: I moved the cleanup and check into one `clean_rating()` helper, used by both `save_attempt` and `schedule`, so the two can't disagree.
+- **A test that printed nothing.** My "banana" test was in a `try`, so when no error was raised it printed nothing, and I almost missed it. Lesson: when a test prints nothing, check that it actually ran.
+
+---
+
 ## Still to answer
 
 - How did you test the schedule? *(Phase 2)*

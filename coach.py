@@ -1,6 +1,9 @@
 import sqlite3
 from datetime import date
 
+RATINGS = ("again", "hard", "good", "easy")
+
+
 def connect():
     db = sqlite3.connect("coach.db")
 
@@ -16,17 +19,19 @@ def connect():
                 lesson TEXT
             )
     """)
-
     return db
 
-RATINGS = ("again", "hard", "good", "easy")
 
-def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None):
-    topic = topic.strip()
-
+def clean_rating(rating):
     rating = rating.strip().lower()
     if rating not in RATINGS:
         raise ValueError(f"rating must be one of {RATINGS}, got '{rating}'")
+    return rating
+
+
+def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None):
+    topic = topic.strip()
+    rating = clean_rating(rating)
     
     db = connect()
     db.execute(
@@ -34,6 +39,7 @@ def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None
     )
     db.commit()
     db.close()
+
 
 def get_attempts(topic=None):
     db = connect()
@@ -45,18 +51,41 @@ def get_attempts(topic=None):
     db.close()
     return rows
 
-    
+
+def schedule(streak, wait, ease, rating):
+    rating = clean_rating(rating)
+
+    if rating == "again":
+        streak = 0
+        wait = 1
+        ease = ease - 0.20
+    else:
+        streak = streak+1
+
+        if streak == 1:
+            wait = 1
+        elif streak == 2:
+            wait = 6
+        elif rating == "hard":
+            wait = round(wait * 1.2)
+        else:
+            wait = round(wait * ease)
+
+        if rating == "hard":
+            ease = ease - 0.15
+        elif rating == "easy":
+            ease = ease + 0.15
+
+    return streak, wait,  round(max(1.3, ease), 2)
+
+
 if __name__ == "__main__":
-    save_attempt(187, "Repeated DNA Sequences", "Sliding Window", "good", "String Syntax error", 
-                "Learn about substrings and sliding window")
-    save_attempt(70, "Climbing Stairs", "DP", "GOOD")
-    save_attempt(70, "Climbing Stairs", "DP", "hard")
+    streak, wait, ease = 0, 0, 2.5
+    for rating in ("good", "good", "hard", "good"):
+        streak, wait, ease = schedule(streak, wait, ease, rating)
+        print(streak, wait, ease)
 
     try:
-        save_attempt(70, "Climbing Stairs", "DP", "banana")
+        schedule(streak, wait, ease, "banana")
     except ValueError as error:
         print("refused:", error)
-
-
-    print(get_attempts("DP"))
-    print(get_attempts("dp"))

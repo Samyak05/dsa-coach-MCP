@@ -75,7 +75,7 @@ At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is
 ## Phase 2: Schedule reviews
 
 - [x] Work out three review dates by hand, on paper
-- [ ] Write a function that takes a rating and returns the next wait in days
+- [x] Write a function that takes a rating and returns the next wait in days
 - [ ] Write tests for it, including "again" and the lowest allowed ease
 - [ ] Save the next review date with each attempt
 - [ ] Write `due_today`, which lists the problems to review now
