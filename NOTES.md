@@ -404,6 +404,8 @@ I'm building a program that remembers every LeetCode attempt I make: how I rated
 
 **Phase 1, how does an attempt get saved?**
 
+In Phase 1, I built the storage layer for my DSA coach in Python with SQLite, using one function to save attempts and another to fetch all of them or just one topic's. When save_attempt is called, it removes extra spaces from the topic, converts the rating to lowercase, and rejects any rating that isn't again, hard, good or easy, with a clear message so that Claude can fix its own mistake when it calls the function. It then connects to coach.db (creating the table if needed), inserts the attempt with today's date, commits the change and closes the connection. Capital letters in topics are handled by the database itself, through COLLATE NOCASE, so "dp" and "DP" count as the same topic.
+
 **Phase 2, how is the next review date chosen?**
 
 **Phase 3, what happens when I ask Claude a question?**
