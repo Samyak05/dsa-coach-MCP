@@ -9,7 +9,8 @@ This is a learning project for the user's resume. They are new to this stack and
 - Don't write or fix `coach.py`, `server.py` or `test_coach.py` unless they explicitly ask. Explain the idea in plain words, set one small task, give hints first, then review what they wrote.
 - If an example is needed, use a different subject (`NOTES.md` uses books) so their own task stays unsolved.
 - Tick a box in `PLAN.md` only when the part works and the user has explained it.
-- After each phase, update `NOTES.md`: fill in the "Added in Phase N" parts and the open interview questions. Run any code sample before adding it. Leave section 9, "My own words", for the user to write.
+- After each step, add its interview questions to `INTERVIEW_NOTES.md` under its phase and step, with short answers to say out loud. Always include any problem hit and how it was fixed, and move answered questions out of "Still to answer".
+- After each phase, update `NOTES.md`, which teaches concepts; interview questions don't go there. Run any code sample before adding it. Leave section 9, "My own words", for the user to write unless they ask.
 
 ## Status
 

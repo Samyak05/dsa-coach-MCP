@@ -64,7 +64,7 @@ These are estimates for someone new to all of this. We will correct them after P
 
 ## Phase 1: Save attempts
 
-- [ ] Choose the columns for the `attempts` table (it must include `rating`)
+- [x] Choose the columns for the `attempts` table (it must include `rating`)
 - [ ] Create `coach.py`, which opens `coach.db` and creates the table
 - [ ] Insert one made-up attempt
 - [ ] Read all attempts back and print them
@@ -111,11 +111,11 @@ These are estimates for someone new to all of this. We will correct them after P
 - [ ] Credit the Reddit thread that inspired it
 - [ ] Record a demo of about 2 minutes
 - [ ] Make the GitHub repo public, after checking that no personal data is included
-- [ ] Decide whether `CLAUDE.md`, `NOTES.md` and `PLAN.md` stay in the public repo
+- [ ] Decide whether `CLAUDE.md`, `NOTES.md`, `INTERVIEW_NOTES.md` and `PLAN.md` stay in the public repo
 - [ ] Write 2-3 resume lines that claim only what you built
 - [ ] Do a mock interview about the project with Claude
 
-**Done when:** you can answer every question in `NOTES.md` section 8 without reading.
+**Done when:** you can answer every question in `INTERVIEW_NOTES.md` without reading.
 
 ## Phase 6: Optional, search by meaning
 
@@ -131,7 +131,7 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 
 1. You write the code. Claude explains, gives hints and reviews.
 2. A box is ticked only when it works **and** you can explain it.
-3. After each phase we update `NOTES.md`.
+3. After each step we add its interview questions, problems and fixes to `INTERVIEW_NOTES.md`. After each phase we update `NOTES.md`.
 
 ## Decisions so far
 
@@ -141,3 +141,7 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 | Ratings: again, hard, good, easy | Simple to choose, and they drive the schedule directly |
 | Add a new row for each attempt, never overwrite | Otherwise we can't see whether you are improving |
 | No search by meaning yet | A few hundred notes don't need it |
+| Identify a problem by its LeetCode number, and keep the title for display | A typed title can be spelled two ways, and then one problem looks like two |
+| Dates are `TEXT` in year-month-day form | SQLite has no real date type, so a `DATE` column accepts anything, even "next tuesday" |
+| `mistake` and `lesson` are separate optional columns | "What do I keep getting wrong?" only needs to read mistakes |
+| No time taken, LeetCode difficulty or confidence score yet | Not needed for scheduling; add one only if real use shows we miss it |

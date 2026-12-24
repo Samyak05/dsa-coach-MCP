@@ -1,0 +1,94 @@
+# DSA Coach interview notes
+
+Questions an interviewer may ask, with short answers to say out loud. `NOTES.md` explains how things work in more depth. Each step adds its questions here, including the problems we hit and how we fixed them. At the end this becomes the revision sheet.
+
+Don't memorise the answers. Say them in your own words.
+
+---
+
+## The whole project
+
+**1. What does your project do?**
+It remembers my LeetCode attempts, schedules reviews with spaced repetition, and lets Claude use that history to coach me. *(Say this only once Phase 3 is done.)*
+
+**2. Where did the idea come from?**
+A Reddit thread where people shared similar tools. One stored attempts for Claude but had no review schedule. Another had a schedule but didn't keep past ratings. I combined the two ideas and wrote my own version.
+
+**3. Why not let Claude calculate the review dates?**
+Dates must be exact and the same every time. Ordinary code does that, and I can test it. A language model can make arithmetic mistakes. So can people: when I worked out a schedule by hand, I wrote 2.5 - 0.15 as 1.35, which moved a review by about two weeks, and nothing warned me.
+
+**4. Why not just use Claude's built-in memory?**
+I need complete, structured records that I can search and calculate with, and I want to own the data.
+
+**5. What is MCP, and why use it?**
+It is a standard way to connect AI apps to other programs. I write one server, and any app that supports MCP can use it.
+
+**6. Why didn't you use embeddings or a vector database?**
+A few hundred short notes don't need one. I would add it only if normal search was missing useful results.
+
+---
+
+## Phase 0 · Understand and set up
+
+**What it does:** no code yet. We chose the idea, studied two similar projects and learnt how spaced repetition works.
+
+**1. How does spaced repetition decide when to review a problem?**
+Each problem keeps a streak, a wait and an ease. If I fail, the wait goes back to 1 day. If I succeed, it becomes 1 day, then 6, then the last wait times the ease. "Hard" lowers the ease and "easy" raises it, so problems I find hard come back more often.
+
+**2. In your schedule, does rating "hard" shorten the next wait?**
+In the basic recipe, no. The wait uses the ease from before the attempt, so "hard" only slows down the waits after that. *(Phase 2: say which rule you chose, and why.)*
+
+**3. Why is there a lower limit of 1.3 on ease?**
+Without it, many "hard" ratings would push ease close to 1. Then the wait would stop growing, and the problem would never leave my list.
+
+---
+
+## Phase 1 · Save attempts
+
+### Step 1 · Designing the `attempts` table
+
+**What it does:** decides what is stored about each attempt. There is one row per attempt, and old rows are never overwritten.
+
+**1. Walk me through your table.**
+`id`, `attempted_on`, `problem_number`, `title`, `topic` and `rating`, plus two optional columns, `mistake` and `lesson`. I never overwrite a row, so I can see whether I'm improving.
+
+**2. Why SQLite?**
+There is one user and the data is small. It is a single file with nothing to install. If many people used it at once, I would consider a database like PostgreSQL.
+
+**3. Why identify a problem by its LeetCode number and not its title?**
+A typed title can be spelled two ways, such as "Two Sum" and "two sum". Then one problem looks like two, and its schedule splits. The number never changes, so I keep the title only for display.
+
+**4. How do you store dates in SQLite?**
+As text in year-month-day form, like `2026-12-24`. SQLite has no real date type: when I tested a `DATE` column, it accepted "next tuesday" and turned `20261224` into a number. Year-month-day text also sorts in date order, so comparing dates still works.
+
+**5. What problems did you hit while designing the table, and how did you fix them?**
+- **A space in a column name.** My first draft had `leetcode question TEXT`. SQLite gave no error: it made a column called `leetcode` with the type "question TEXT". The `/` in `notes/learning` did cause an error. Fix: lowercase names joined by underscores, like `problem_number`.
+- **The `DATE` type.** It looked right but accepted anything. Fix: use `TEXT`, and always let Python write the date with `date.today().isoformat()`.
+
+Lesson: SQLite accepts a lot without complaining, so I test what it actually stored.
+
+**6. How do you keep topics consistent?**
+Each topic always has one spelling, for example "DP" and never "Dynamic Programming". Otherwise one topic splits into two, the same problem as with titles. If that goes wrong in real use, the fix is a fixed list of allowed topics.
+
+**7. Why separate `mistake` and `lesson` columns?**
+"What do I keep getting wrong?" only needs to read the mistakes. Both are optional, because an easy solve may have no mistake.
+
+**8. Why no time taken, difficulty or confidence score?**
+The schedule doesn't need them, and the rating already says how the attempt went. I'd add one only if real use showed that I missed it.
+
+### Step 2 · Saving and reading attempts in `coach.py`
+
+**1. What is SQL injection, and how do you avoid it?**
+It is when input is run as a database command. I pass values using `?` placeholders, so they are always treated as data.
+
+*More questions are added when this step is done.*
+
+---
+
+## Still to answer
+
+- What happens if someone logs a bad rating? *(Phase 1)*
+- How did you test the schedule? *(Phase 2)*
+- How does Claude decide which tool to call? *(Phase 3)*
+- What was the hardest bug? *(Phase 4)*
+- What would you change if 10,000 people used it? *(Phase 5)*

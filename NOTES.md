@@ -1,6 +1,6 @@
 # NOTES: everything to learn for DSA Coach
 
-Read sections 1 to 4 first. Read section 5 before Phase 2 and section 6 before Phase 3. We add to this file as we build, so by the end it is your interview revision sheet.
+Read sections 1 to 4 first. Read section 5 before Phase 2 and section 6 before Phase 3. We add to this file as we build. Interview questions and answers, including the problems we hit, are in `INTERVIEW_NOTES.md`.
 
 ## Contents
 
@@ -11,7 +11,7 @@ Read sections 1 to 4 first. Read section 5 before Phase 2 and section 6 before P
 5. Spaced repetition
 6. MCP
 7. Git
-8. Interview questions
+8. Interview questions (moved)
 9. My own words
 10. Where to read more
 
@@ -319,39 +319,7 @@ A file called `.gitignore` lists what git should skip. Ours will include `coach.
 
 ## 8. Interview questions
 
-Don't memorise these answers. Say them out loud in your own words.
-
-**What does your project do?**
-It remembers my LeetCode attempts, schedules reviews with spaced repetition, and lets Claude use that history to coach me. *(Say this only once Phase 3 is done.)*
-
-**Where did the idea come from?**
-A Reddit thread where people shared similar tools. One stored attempts for Claude but had no review schedule. Another had a schedule but didn't keep past ratings. I combined the two ideas and wrote my own version.
-
-**Why SQLite?**
-There is one user and the data is small. It is a single file with nothing to install. If many people used it at once, I would consider a database like PostgreSQL.
-
-**Why not let Claude calculate the review dates?**
-Dates must be exact and the same every time. Ordinary code does that, and I can test it. A language model can make arithmetic mistakes.
-
-**Why not just use Claude's built-in memory?**
-I need complete, structured records that I can search and calculate with, and I want to own the data.
-
-**What is SQL injection, and how do you avoid it?**
-It is when input is run as a database command. I pass values using `?` placeholders, so they are always treated as data.
-
-**What is MCP, and why use it?**
-It is a standard way to connect AI apps to other programs. I write one server, and any app that supports MCP can use it.
-
-**Why didn't you use embeddings or a vector database?**
-A few hundred short notes don't need one. I would add it only if normal search was missing useful results.
-
-**To answer as we build:**
-
-- How did you test the schedule? *(Phase 2)*
-- What happens if someone logs a bad rating? *(Phase 1)*
-- How does Claude decide which tool to call? *(Phase 3)*
-- What was the hardest bug? *(Phase 4)*
-- What would you change if 10,000 people used it? *(Phase 5)*
+These are now in `INTERVIEW_NOTES.md`, organised by phase and step, together with the problems we hit and how we fixed them.
 
 ---
 
@@ -360,6 +328,8 @@ A few hundred short notes don't need one. I would add it only if normal search w
 After each phase, write 2-3 sentences here without looking at the notes above. If you get stuck, that is the part to read again.
 
 **Phase 0, what are we building and why?**
+
+I'm building a program that remembers every LeetCode attempt I make: how I rated it, what went wrong and what I learned. It uses spaced repetition to choose which problems I review each day, so the ones I find hard come back often and the easy ones rarely. Claude connects to it through MCP, so I can log attempts and ask what to review just by chatting, while my code does the exact work of saving data and calculating dates.
 
 **Phase 1, how does an attempt get saved?**
 
