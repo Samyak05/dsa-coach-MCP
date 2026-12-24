@@ -33,21 +33,19 @@ We build from right to left: data first, Claude last. Each part works on its own
 
 ## How long it will take
 
-These are estimates for someone new to all of this. We will correct them after Phase 1, once we know your real pace.
+**Updated 24 December 2026, after Phase 1.** Phases 0 and 1 took about 6-7 hours, against an estimate of 7-10, so the rest is estimated a little below the first estimate. Phase 3 is the least certain, because it means installing and connecting new software.
 
-| Phase | Your time |
-|---|---|
-| 0. Understand and set up | 2-3 hours |
-| 1. Save attempts | 5-7 hours |
-| 2. Schedule reviews | 5-7 hours |
-| 3. Connect Claude | 5-7 hours |
-| 4. Use it for real | 3-4 hours of fixes, spread over 2 weeks |
-| 5. Make it ready to show | 5-7 hours |
-| **Total** | **25-35 hours** |
+| Phase | First estimate | Now |
+|---|---|---|
+| 0. Understand and set up | 2-3 hours | done |
+| 1. Save attempts | 5-7 hours | done: 0 and 1 took about 6-7 hours |
+| 2. Schedule reviews | 5-7 hours | 4-5 hours |
+| 3. Connect Claude | 5-7 hours | 4-6 hours |
+| 4. Use it for real | 3-4 hours of fixes, over 2 weeks | 2-3 hours of fixes, over 2 weeks |
+| 5. Make it ready to show | 5-7 hours | 4-5 hours |
+| **Total** | **25-35 hours** | **about 20-26 hours** |
 
-- **At 1 hour a day:** about 5-6 weeks, so around the end of January 2027.
-- **At 2 hours a day:** about 4 weeks. Phase 4 needs two weeks of real use, however fast you code.
-- **If Python itself is new to you:** add about a week.
+At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is finished **around 20-25 January 2027**. Phase 4's two weeks of real use can't be sped up, but you can write the README during them.
 
 ---
 
@@ -146,5 +144,6 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 | Identify a problem by its LeetCode number, and keep the title for display | A typed title can be spelled two ways, and then one problem looks like two |
 | Dates are `TEXT` in year-month-day form | SQLite has no real date type, so a `DATE` column accepts anything, even "next tuesday" |
 | `mistake` and `lesson` are separate optional columns | "What do I keep getting wrong?" only needs to read mistakes |
+| From the third success, "hard" multiplies the wait by 1.2 instead of by the ease, as Anki does | In plain SM-2, "hard" gives the same next wait as "good", so a problem I struggled with still waited 15 days |
 | Ratings are checked in Python, after removing spaces and capital letters | "Good" clearly means good, so refusing it only causes a pointless retry. A clear Python message helps Claude fix a real mistake |
 | No time taken, LeetCode difficulty or confidence score yet | Not needed for scheduling; add one only if real use shows we miss it |

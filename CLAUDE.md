@@ -32,7 +32,7 @@ Claude -> server.py (MCP tools) -> coach.py (storage and scheduling) -> coach.db
 - `coach.py` works and is tested without MCP. `server.py` only exposes its functions as three tools: `log_attempt`, `due_today` and `get_history`.
 - Code calculates the review dates, never the LLM. Claude turns chat into structured fields and does the coaching.
 - Every attempt is a new row. Never overwrite old attempts, because progress over time is worked out from them.
-- `rating` is one of again, hard, good or easy, and drives a simplified SM-2 schedule. The starting rules are in `NOTES.md` section 5; the user may choose different ones in Phase 2.
+- `rating` is one of again, hard, good or easy (`RATINGS` in `coach.py`), and drives a simplified SM-2 schedule. The base rules are in `NOTES.md` section 5. The user's change: from the third success, "hard" multiplies the wait by 1.2 instead of by the ease.
 - No embeddings or vector database unless real use shows that normal search misses useful notes (Phase 6).
 - When coaching on a LeetCode problem, give hints only, never the full solution.
 

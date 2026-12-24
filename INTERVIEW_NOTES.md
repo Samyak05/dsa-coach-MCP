@@ -36,7 +36,7 @@ A few hundred short notes don't need one. I would add it only if normal search w
 Each problem keeps a streak, a wait and an ease. If I fail, the wait goes back to 1 day. If I succeed, it becomes 1 day, then 6, then the last wait times the ease. "Hard" lowers the ease and "easy" raises it, so problems I find hard come back more often.
 
 **2. In your schedule, does rating "hard" shorten the next wait?**
-In the basic recipe, no. The wait uses the ease from before the attempt, so "hard" only slows down the waits after that. *(Phase 2: say which rule you chose, and why.)*
+In plain SM-2, no: the wait uses the ease from before the attempt, so "hard" only slows down the waits after that. I found this when I worked a schedule out by hand, so I changed it the way Anki does: from the third success on, "hard" multiplies the wait by 1.2 instead of by the ease. In my example, a "hard" on 30 December brings the problem back after 7 days instead of 15. The point of the app is to bring back problems I struggled with sooner.
 
 **3. Why is there a lower limit of 1.3 on ease?**
 Without it, many "hard" ratings would push ease close to 1. Then the wait would stop growing, and the problem would never leave my list.
