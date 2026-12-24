@@ -10,7 +10,7 @@ def connect():
                 attempted_on TEXT NOT NULL,
                 problem_number INTEGER NOT NULL,
                 title TEXT NOT NULL,
-                topic TEXT NOT NULL,
+                topic TEXT NOT NULL COLLATE NOCASE,
                 rating TEXT NOT NULL,
                 mistake TEXT,
                 lesson TEXT
@@ -28,13 +28,19 @@ def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None
     db.commit()
     db.close()
 
-def get_attempts():
+def get_attempts(topic=None):
     db = connect()
-    rows = db.execute("SELECT * FROM attempts").fetchall()
+    if topic is None:
+        rows = db.execute("SELECT * FROM attempts").fetchall()
+    else:
+        rows = db.execute("SELECT * FROM attempts WHERE topic = ?", (topic,)).fetchall()
     db.close()
     return rows
     
 if __name__ == "__main__":
     save_attempt(187, "Repeated DNA Sequences", "Sliding Window", "good", "String Syntax error", 
                 "Learn about substrings and sliding window")
-    print(get_attempts())
+    save_attempt(70, "Climbing Stairs", "DP", "good")
+
+    print(get_attempts("DP"))
+    print(get_attempts("dp"))

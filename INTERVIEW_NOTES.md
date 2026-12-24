@@ -78,7 +78,7 @@ The schedule doesn't need them, and the rating already says how the attempt went
 
 ### Step 2 · Saving and reading attempts in `coach.py`
 
-**What it does so far:** `save_attempt()` saves one attempt with today's date, and `get_attempts()` returns them all. Each opens its own connection through a `connect()` helper that also creates the table if it is missing.
+**What it does so far:** `save_attempt()` saves one attempt with today's date, and `get_attempts()` returns them all, or only one topic's with `get_attempts("DP")`. Each opens its own connection through a `connect()` helper that also creates the table if it is missing.
 
 **1. What is SQL injection, and how do you avoid it?**
 It is when input is run as a database command. I pass values using `?` placeholders, so they are always treated as data.
@@ -92,6 +92,8 @@ It makes the changes permanent. Without it, my program could see its new row whi
 - **The date was `"24 Dec"`.** That doesn't sort as a date. Fix: Python writes it with `date.today().isoformat()`, like `2026-12-24`.
 - **One shared connection, closed at the end.** Any call after `db.close()` failed with "Cannot operate on a closed database". Fix: each function opens and closes its own connection.
 - **Test code ran on import.** When another file imported `coach.py`, the import saved a made-up attempt and closed the connection, so that file's first call failed. It showed up in a test with a small file that imports `coach.py`, as the server will. Fix: put the test lines under `if __name__ == "__main__":`.
+- **A missing comma in `(topic,)`.** I wrote `(topic)`, which is just the text, not a tuple. SQLite treated each letter as a separate value: "DP" gave "2 supplied" and "Sliding Window" gave 14. A one-letter topic would have worked by luck. Fix: `(topic,)`.
+- **`get_attempts("dp")` found nothing.** SQLite compares text exactly, so "dp" didn't match "DP". Fix: `COLLATE NOCASE` on the `topic` column.
 
 **4. You added `NOT NULL`, but the old table didn't change. Why?**
 `CREATE TABLE IF NOT EXISTS` does nothing when the table already exists. My data was made up, so I deleted `coach.db` and let the program create it again. With real data I'd keep, I would change the table with a migration, such as `ALTER TABLE`.
@@ -107,6 +109,9 @@ For `sqlite3`, the `with` block commits or rolls back for you, but it does not c
 
 **8. What happens if someone saves an attempt without a title?**
 SQLite refuses it with `NOT NULL constraint failed: attempts.title`, and nothing is saved.
+
+**9. How do you make the topic search ignore capital letters? Why on the column and not in the query?**
+`COLLATE NOCASE` on the `topic` column, so "dp", "Dp" and "DP" all match. In the query it would fix only that one search. On the column it applies everywhere: when I later count attempts per topic, "DP" and "dp" count as one topic, not two. It covers capital letters only, so "Dynamic Programming" is still a different topic.
 
 *More questions are added when this step is done.*
 

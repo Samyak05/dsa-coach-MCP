@@ -69,7 +69,7 @@ These are estimates for someone new to all of this. We will correct them after P
 - [x] Insert one made-up attempt
 - [x] Read all attempts back and print them
 - [x] Split the code into functions: one saves, one reads
-- [ ] Read attempts for a single topic, such as "DP"
+- [x] Read attempts for a single topic, such as "DP"
 - [ ] Decide what happens with a bad rating, such as "banana"
 
 **Done when:** you run it twice and the second run shows both rows.
