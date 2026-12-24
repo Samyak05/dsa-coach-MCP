@@ -14,7 +14,12 @@ This is a learning project for the user's resume. They are new to this stack and
 
 ## Status
 
-There is no code yet, so there are no build, lint or test commands. Check `PLAN.md` for the current phase. Add the run and test commands here, including how to run a single test, once `coach.py` and `test_coach.py` exist.
+Check `PLAN.md` for the current phase. There is no build or lint step, and no tests yet.
+
+- Run: `python3 coach.py` from the project folder. `coach.db` is created in the folder you run it from.
+- After changing the table's columns: delete `coach.db`. `CREATE TABLE IF NOT EXISTS` won't change an existing table, and the data is made up until Phase 4.
+
+Add the test commands here, including how to run a single test, once `test_coach.py` exists.
 
 ## Planned architecture
 

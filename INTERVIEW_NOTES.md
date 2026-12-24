@@ -78,8 +78,21 @@ The schedule doesn't need them, and the rating already says how the attempt went
 
 ### Step 2 · Saving and reading attempts in `coach.py`
 
+**What it does so far:** `coach.py` creates the `attempts` table, saves an attempt and prints every row.
+
 **1. What is SQL injection, and how do you avoid it?**
 It is when input is run as a database command. I pass values using `?` placeholders, so they are always treated as data.
+
+**2. What does `commit` do, and what happens if you forget it?**
+It makes the changes permanent. Without it, my program could see its new row while it ran, but nothing was saved: each run showed one row with id 1, and the database file held 0 rows.
+
+**3. What problems did you hit, and how did you fix them?**
+- **Forgot `commit`.** I found it by running the program twice: the second run should have shown two rows. Fix: `db.commit()` after the insert.
+- **Empty attempts were accepted.** A row with every column empty went in without an error. Fix: `NOT NULL` on the five required columns.
+- **The date was `"24 Dec"`.** That doesn't sort as a date. Fix: year-month-day text, like `2026-12-24`.
+
+**4. You added `NOT NULL`, but the old table didn't change. Why?**
+`CREATE TABLE IF NOT EXISTS` does nothing when the table already exists. My data was made up, so I deleted `coach.db` and let the program create it again. With real data I'd keep, I would change the table with a migration, such as `ALTER TABLE`.
 
 *More questions are added when this step is done.*
 
