@@ -1,0 +1,37 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## The user writes the code
+
+This is a learning project for the user's resume. They are new to this stack and must be able to explain every line in interviews.
+
+- Don't write or fix `coach.py`, `server.py` or `test_coach.py` unless they explicitly ask. Explain the idea in plain words, set one small task, give hints first, then review what they wrote.
+- If an example is needed, use a different subject (`NOTES.md` uses books) so their own task stays unsolved.
+- Tick a box in `PLAN.md` only when the part works and the user has explained it.
+- After each phase, update `NOTES.md`: fill in the "Added in Phase N" parts and the open interview questions. Run any code sample before adding it. Leave section 9, "My own words", for the user to write.
+
+## Status
+
+There is no code yet, so there are no build, lint or test commands. Check `PLAN.md` for the current phase. Add the run and test commands here, including how to run a single test, once `coach.py` and `test_coach.py` exist.
+
+## Planned architecture
+
+An MCP server that gives Claude a record of the user's LeetCode attempts and a spaced-repetition schedule:
+
+```
+Claude -> server.py (MCP tools) -> coach.py (storage and scheduling) -> coach.db (SQLite)
+```
+
+- `coach.py` works and is tested without MCP. `server.py` only exposes its functions as three tools: `log_attempt`, `due_today` and `get_history`.
+- Code calculates the review dates, never the LLM. Claude turns chat into structured fields and does the coaching.
+- Every attempt is a new row. Never overwrite old attempts, because progress over time is worked out from them.
+- `rating` is one of again, hard, good or easy, and drives a simplified SM-2 schedule. The starting rules are in `NOTES.md` section 5; the user may choose different ones in Phase 2.
+- No embeddings or vector database unless real use shows that normal search misses useful notes (Phase 6).
+- When coaching on a LeetCode problem, give hints only, never the full solution.
+
+## Constraints
+
+- Phases 1 and 2 use only the Python standard library. `python3 -m venv` fails on this machine until `python3-venv` is installed, which is a Phase 3 task.
+- `coach.db` holds personal practice history and must stay out of git.
+- `Reddit.md` is the thread that inspired the project. Don't copy code from the projects shared there: `interview-coach-MCP` has no license, and the NeetCode 150 script (shared in a later reply, not in the file) is GPL v3.

@@ -1,0 +1,142 @@
+# PLAN: DSA Coach
+
+Started: 21 December 2026
+
+## What we are building
+
+A program that remembers your LeetCode practice and tells Claude what you should review today.
+
+**The problem:** you solve a problem, forget it in three weeks, and Claude doesn't have a proper record of what you got wrong.
+
+**When it is finished, you can say this to Claude:**
+
+- "I solved Coin Change. It was hard, I got the base case wrong." Claude saves it.
+- "What should I review today?" Claude lists the problems that are due.
+- "What do I keep getting wrong in DP?" Claude reads your history and answers.
+
+## How the parts fit together
+
+```
+You  ->  Claude  ->  server.py  ->  coach.py  ->  coach.db
+         (chat)      (the MCP       (your         (the saved
+                      connection)    logic)        data)
+```
+
+| File | Its job | Built in |
+|---|---|---|
+| `coach.py` | Saves attempts, reads them, works out review dates | Phases 1 and 2 |
+| `test_coach.py` | Checks that the review dates are right | Phase 2 |
+| `server.py` | Lets Claude call the functions in `coach.py` | Phase 3 |
+| `README.md` | Explains the project to visitors | Phase 5 |
+
+We build from right to left: data first, Claude last. Each part works on its own before the next one is added.
+
+## How long it will take
+
+These are estimates for someone new to all of this. We will correct them after Phase 1, once we know your real pace.
+
+| Phase | Your time |
+|---|---|
+| 0. Understand and set up | 2-3 hours |
+| 1. Save attempts | 5-7 hours |
+| 2. Schedule reviews | 5-7 hours |
+| 3. Connect Claude | 5-7 hours |
+| 4. Use it for real | 3-4 hours of fixes, spread over 2 weeks |
+| 5. Make it ready to show | 5-7 hours |
+| **Total** | **25-35 hours** |
+
+- **At 1 hour a day:** about 5-6 weeks, so around the end of January 2027.
+- **At 2 hours a day:** about 4 weeks. Phase 4 needs two weeks of real use, however fast you code.
+- **If Python itself is new to you:** add about a week.
+
+---
+
+## Phase 0: Understand and set up
+
+- [x] Pick the project idea
+- [x] Study two similar projects and decide what to do differently
+- [x] Read sections 1 to 4 of `NOTES.md`
+- [x] Type out and run the two book examples in `NOTES.md`
+- [ ] Turn the folder into a git repository
+- [ ] Add a `.gitignore` so `coach.db` is never uploaded
+
+**Done when:** you can explain the diagram above to a friend without looking.
+
+## Phase 1: Save attempts
+
+- [ ] Choose the columns for the `attempts` table (it must include `rating`)
+- [ ] Create `coach.py`, which opens `coach.db` and creates the table
+- [ ] Insert one made-up attempt
+- [ ] Read all attempts back and print them
+- [ ] Split the code into functions: one saves, one reads
+- [ ] Read attempts for a single topic, such as "DP"
+- [ ] Decide what happens with a bad rating, such as "banana"
+
+**Done when:** you run it twice and the second run shows both rows.
+
+## Phase 2: Schedule reviews
+
+- [x] Work out three review dates by hand, on paper
+- [ ] Write a function that takes a rating and returns the next wait in days
+- [ ] Write tests for it, including "again" and the lowest allowed ease
+- [ ] Save the next review date with each attempt
+- [ ] Write `due_today`, which lists the problems to review now
+- [ ] Decide the order: overdue reviews first, or new problems first?
+
+**Done when:** the tests pass and the dates match your paper version.
+
+## Phase 3: Connect Claude
+
+- [ ] Install `python3-venv` and create a virtual environment
+- [ ] Install the MCP library for Python
+- [ ] Make a tiny server with one "hello" tool and call it from Claude Code
+- [ ] Add the real tools: `log_attempt`, `due_today`, `get_history`
+- [ ] Write clear tool descriptions, because Claude chooses tools by reading them
+- [ ] Write the coaching rules: hints only, never the full solution
+
+**Done when:** you log an attempt by chatting, open a new chat, and Claude still knows about it.
+
+## Phase 4: Use it for real (2 weeks)
+
+- [ ] Log every problem you practise
+- [ ] Keep a list of what annoys you or breaks
+- [ ] Fix the top three
+- [ ] Write down one bug you hit, how you found it and how you fixed it
+
+**Done when:** you have two weeks of real data and a true story for "tell me about a hard bug".
+
+## Phase 5: Make it ready to show
+
+- [ ] Write the README: the problem, a diagram, how to run it
+- [ ] Credit the Reddit thread that inspired it
+- [ ] Record a demo of about 2 minutes
+- [ ] Put it on GitHub, after checking that no personal data is included
+- [ ] Write 2-3 resume lines that claim only what you built
+- [ ] Do a mock interview about the project with Claude
+
+**Done when:** you can answer every question in `NOTES.md` section 8 without reading.
+
+## Phase 6: Optional, search by meaning
+
+Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-12 extra hours.
+
+- [ ] Collect real searches where normal search failed
+- [ ] Learn what embeddings are
+- [ ] Add it, then compare before and after
+
+---
+
+## Rules we follow
+
+1. You write the code. Claude explains, gives hints and reviews.
+2. A box is ticked only when it works **and** you can explain it.
+3. After each phase we update `NOTES.md`.
+
+## Decisions so far
+
+| Decision | Why |
+|---|---|
+| SQLite, not a CSV file | We keep every attempt and can ask questions across them |
+| Ratings: again, hard, good, easy | Simple to choose, and they drive the schedule directly |
+| Add a new row for each attempt, never overwrite | Otherwise we can't see whether you are improving |
+| No search by meaning yet | A few hundred notes don't need it |
