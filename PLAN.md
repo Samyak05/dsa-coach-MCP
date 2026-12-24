@@ -70,7 +70,7 @@ These are estimates for someone new to all of this. We will correct them after P
 - [x] Read all attempts back and print them
 - [x] Split the code into functions: one saves, one reads
 - [x] Read attempts for a single topic, such as "DP"
-- [ ] Decide what happens with a bad rating, such as "banana"
+- [x] Decide what happens with a bad rating, such as "banana"
 
 **Done when:** you run it twice and the second run shows both rows.
 
@@ -92,6 +92,7 @@ These are estimates for someone new to all of this. We will correct them after P
 - [ ] Make a tiny server with one "hello" tool and call it from Claude Code
 - [ ] Make `coach.py` find `coach.db` whichever folder it is started from
 - [ ] Add the real tools: `log_attempt`, `due_today`, `get_history`
+- [ ] Add type hints to the tool functions, so Claude is told what type each input is (today `rating=None` fails with an unclear `AttributeError`)
 - [ ] Write clear tool descriptions, because Claude chooses tools by reading them
 - [ ] Write the coaching rules: hints only, never the full solution
 
@@ -145,4 +146,5 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 | Identify a problem by its LeetCode number, and keep the title for display | A typed title can be spelled two ways, and then one problem looks like two |
 | Dates are `TEXT` in year-month-day form | SQLite has no real date type, so a `DATE` column accepts anything, even "next tuesday" |
 | `mistake` and `lesson` are separate optional columns | "What do I keep getting wrong?" only needs to read mistakes |
+| Ratings are checked in Python, after removing spaces and capital letters | "Good" clearly means good, so refusing it only causes a pointless retry. A clear Python message helps Claude fix a real mistake |
 | No time taken, LeetCode difficulty or confidence score yet | Not needed for scheduling; add one only if real use shows we miss it |

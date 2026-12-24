@@ -45,6 +45,8 @@ Without it, many "hard" ratings would push ease close to 1. Then the wait would 
 
 ## Phase 1 · Save attempts
 
+**Summary:** `coach.py` saves each attempt to SQLite and reads them back, for every topic or just one. It refuses incomplete attempts and unknown ratings, and accepts any capitals and spaces.
+
 ### Step 1 · Designing the `attempts` table
 
 **What it does:** decides what is stored about each attempt. There is one row per attempt, and old rows are never overwritten.
@@ -94,6 +96,8 @@ It makes the changes permanent. Without it, my program could see its new row whi
 - **Test code ran on import.** When another file imported `coach.py`, the import saved a made-up attempt and closed the connection, so that file's first call failed. It showed up in a test with a small file that imports `coach.py`, as the server will. Fix: put the test lines under `if __name__ == "__main__":`.
 - **A missing comma in `(topic,)`.** I wrote `(topic)`, which is just the text, not a tuple. SQLite treated each letter as a separate value: "DP" gave "2 supplied" and "Sliding Window" gave 14. A one-letter topic would have worked by luck. Fix: `(topic,)`.
 - **`get_attempts("dp")` found nothing.** SQLite compares text exactly, so "dp" didn't match "DP". Fix: `COLLATE NOCASE` on the `topic` column.
+- **The test code stopped at the first error.** The "banana" test raised a `ValueError`, so the `print` lines after it never ran. Fix: `try` and `except ValueError`, so the program reports the error and carries on.
+- **Spaces were stripped when saving but not when searching.** " Linked List " found nothing. Fix: strip the topic in `get_attempts` too.
 
 **4. You added `NOT NULL`, but the old table didn't change. Why?**
 `CREATE TABLE IF NOT EXISTS` does nothing when the table already exists. My data was made up, so I deleted `coach.db` and let the program create it again. With real data I'd keep, I would change the table with a migration, such as `ALTER TABLE`.
@@ -113,13 +117,20 @@ SQLite refuses it with `NOT NULL constraint failed: attempts.title`, and nothing
 **9. How do you make the topic search ignore capital letters? Why on the column and not in the query?**
 `COLLATE NOCASE` on the `topic` column, so "dp", "Dp" and "DP" all match. In the query it would fix only that one search. On the column it applies everywhere: when I later count attempts per topic, "DP" and "dp" count as one topic, not two. It covers capital letters only, so "Dynamic Programming" is still a different topic.
 
-*More questions are added when this step is done.*
+**10. What happens if someone logs a bad rating?**
+`save_attempt` first removes spaces and capital letters, so "GOOD" and " good " are saved as "good". Anything that still isn't again, hard, good or easy stops with a `ValueError` that names the allowed values and the bad one, and nothing is saved. The meaning of "GOOD" is clear, so refusing it would only cause a pointless retry.
+
+**11. Why check the rating in Python and not with a `CHECK` rule in the database?**
+In Phase 3, Claude calls `save_attempt`, and the error message goes back to Claude so it can fix its mistake. My message is plain words and names the bad value; SQLite's lists the allowed values but not the bad one. The lowercase conversion has to happen in Python anyway. If other programs wrote to the database, I'd add a `CHECK` rule as a safety net.
+
+**12. Where is the list of ratings kept?**
+Once, in `RATINGS` at the top of `coach.py`. The check uses it now, and the schedule will use it in Phase 2, so the two can't drift apart.
+
 
 ---
 
 ## Still to answer
 
-- What happens if someone logs a bad rating? *(Phase 1)*
 - How did you test the schedule? *(Phase 2)*
 - How does Claude decide which tool to call? *(Phase 3)*
 - What was the hardest bug? *(Phase 4)*

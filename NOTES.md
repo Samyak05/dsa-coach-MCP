@@ -90,6 +90,49 @@ It prints `['Dune', 'Ulysses']`.
 
 **Check yourself:** what would it print if you moved `return result` four spaces to the right? Guess, then try it.
 
+### More Python, learnt in Phase 1
+
+**Default values.** A parameter with `=` after it is optional:
+
+```python
+def add_book(title, pages, note=None):
+    return (title, pages, note)
+
+
+print(add_book("Dune", 412))
+print(add_book("Dune", 412, "great"))
+```
+
+It prints `('Dune', 412, None)`, then `('Dune', 412, 'great')`. `None` is Python's word for "nothing here".
+
+**Stopping with an error: `raise`.** `raise` stops the function there, so nothing below it runs. `try` and `except` catch the error, so the program carries on:
+
+```python
+def add_book(title, pages):
+    if pages < 1:
+        raise ValueError(f"pages must be at least 1, got {pages}")
+    return title
+
+
+try:
+    add_book("Dune", -5)
+except ValueError as error:
+    print("refused:", error)
+print("still running")
+```
+
+It prints `refused: pages must be at least 1, got -5`, then `still running`. Without `try`, the program would stop at the error.
+
+**Cleaning text.** `.strip()` removes spaces from both ends, and `.lower()` turns capitals into small letters:
+
+```python
+print("  Good ".strip().lower())
+```
+
+It prints `good`.
+
+**`if __name__ == "__main__":`.** Importing a file runs every line in it. Python sets `__name__` to `"__main__"` when you run a file directly, and to the file's name (such as `"coach"`) when another file imports it. So lines under this `if` run only when you run the file yourself. Put test code there, so it doesn't run when the server imports the file.
+
 ---
 
 ## 4. Databases and SQL
@@ -158,6 +201,34 @@ db.execute(f"INSERT INTO books (title) VALUES ('{title}')")
 ```
 
 A title like `Ender's Game` breaks this, because its `'` ends the text early. Worse, someone could type SQL commands as the title and the database might run them. That attack is called **SQL injection**. With `?`, the database always treats the value as plain data.
+
+### More SQL, learnt in Phase 1
+
+**Ignoring capital letters: `COLLATE NOCASE`.** Put it on a column, and every comparison on that column ignores capitals, including when you count rows by topic:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE books (title TEXT NOT NULL COLLATE NOCASE)")
+db.execute("INSERT INTO books (title) VALUES (?)", ("Dune",))
+print(db.execute("SELECT title FROM books WHERE title = ?", ("DUNE",)).fetchall())
+db.close()
+```
+
+It prints `[('Dune',)]`. `":memory:"` makes a database that exists only while the program runs, which is handy for experiments.
+
+**Changing a table.** `CREATE TABLE IF NOT EXISTS` does nothing when the table already exists, so adding a column or rule to it changes nothing. While the data is made up, delete the `.db` file and let the program create it again.
+
+**Errors you have seen:**
+
+| Error | Meaning |
+|---|---|
+| `NOT NULL constraint failed: attempts.title` | A required value was missing |
+| `Incorrect number of bindings supplied` | The number of `?` marks and values differ, often because of a missing comma in `(value,)` |
+| `Cannot operate on a closed database` | The connection was used after `close()` |
+
+**A trap with `with`.** `with sqlite3.connect("x.db") as db:` commits for you at the end of the block, but it does **not** close the connection. You still need `db.close()`.
 
 ---
 
