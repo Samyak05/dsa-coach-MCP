@@ -166,10 +166,31 @@ It starts from ease 1.4 and says "again", which takes away 0.20. Without the flo
 **4. What problems did you hit, and how did you fix them?**
 - **The first test failed, and the test was wrong, not the code.** I took the expected values from my hand-worked table in the notes, but that table used the old rule, where "hard" multiplied by the ease (15 days, then 35). We had since changed it to x 1.2. Fix: I worked the values out again with the new rule (6 x 1.2 = 7.2, so 7, then 7 x 2.35 = 16.45, so 16) and updated the notes. Lesson: when a test fails, check the expected value as well as the code.
 
+### Step 3 · Work out the schedule from the attempts
+
+**What it does:** `review_state(problem_number)` reads that problem's attempts from the database, oldest first, and passes them to `replay(history)`. `replay` starts from streak 0, wait 0, ease 2.5, calls `schedule` once per attempt, and returns the streak, wait, ease and next review date. Nothing about the schedule is stored.
+
+**1. Why recalculate the schedule every time instead of saving it?**
+The attempts are the only record, so nothing can disagree with them. When I changed the "hard" rule, every date was updated automatically. Saved dates would have stayed wrong. Replaying a few dozen attempts takes microseconds. If it ever got slow, I'd add a table as a cache that can be rebuilt from the attempts.
+
+**2. Why two functions, `replay` and `review_state`?**
+So it can be tested without a database. `replay` is a pure function: it takes a list of (date, rating) pairs and returns the result, so I test it with plain values. `review_state` only fetches the rows. It's the same split as `schedule` and `save_attempt`.
+
+**3. Why `ORDER BY attempted_on, id`?**
+The order changes the result, so it must be the real order of the attempts. The date comes first, because an attempt might be logged later for an earlier day, and its `id` would then be out of order. The `id` breaks ties: two attempts on the same day have the same date, and SQLite doesn't promise any order among ties. Today `save_attempt` always uses today's date, so `id` alone would work, but sorting by date costs nothing and stays right.
+
+**4. What does a problem you've never tried return?**
+The starting state, `(0, 0, 2.5, None)`. The loop runs zero times, and `None` means there is no next date. It doesn't crash on an empty list.
+
+**5. What problems did you hit, and how did you fix them?**
+- **I got stuck writing it as one function** that reads the database, replays and works out the date. Fix: split it. I first turned my existing test loop into `replay`, then wrote `review_state` to call it.
+- **One problem in my fake data was due in 742 days.** It had 12 attempts on the same day from running the script repeatedly, and each counted as a review. That's not a bug for real use, where I log one attempt per review, but the schedule doesn't check whether a review happened early.
+
 ---
 
 ## Still to answer
 
 - How does Claude decide which tool to call? *(Phase 3)*
 - What was the hardest bug? *(Phase 4)*
+- What if someone reviews a problem before it's due? *(Phase 4)*
 - What would you change if 10,000 people used it? *(Phase 5)*

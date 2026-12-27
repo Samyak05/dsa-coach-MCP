@@ -1,5 +1,6 @@
 import unittest
-from coach import schedule
+from coach import schedule, replay
+from datetime import date
 
 class TestSchedule(unittest.TestCase):
     def test_valid_parentheses_sequence(self):
@@ -35,6 +36,10 @@ class TestSchedule(unittest.TestCase):
         result = schedule(3, 16, 2.5, " Hard ")
         self.assertEqual(result, (4, 19, 2.35))
 
+    def test_replay_gives_next_date(self):
+        history = [("2026-12-01", "good"), ("2026-12-02", "good")]
+        self.assertEqual(replay(history), (2, 6, 2.5, date(2026, 12, 8)))
+        self.assertEqual(replay([]), (0, 0, 2.5, None))
 
 if __name__ == "__main__":
     unittest.main()

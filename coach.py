@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import date
+from datetime import date, timedelta
 
 RATINGS = ("again", "hard", "good", "easy")
 
@@ -76,16 +76,30 @@ def schedule(streak, wait, ease, rating):
         elif rating == "easy":
             ease = ease + 0.15
 
-    return streak, wait,  round(max(1.3, ease), 2)
+    return streak, wait, round(max(1.3, ease), 2)
 
+
+def replay(history):
+    streak, wait, ease = 0, 0, 2.5
+    next_date = None
+
+    for attempted_on, rating in history:
+        streak, wait, ease = schedule(streak, wait, ease, rating)
+        next_date = date.fromisoformat(attempted_on) + timedelta(days=wait)
+
+    return streak, wait, ease, next_date
+
+def review_state(problem_number):
+    db = connect()
+    rows = db.execute(
+        "SELECT attempted_on, rating FROM attempts WHERE problem_number = ? ORDER BY attempted_on, id",
+        (problem_number,),
+    ).fetchall()
+    db.close()
+    return replay(rows)
 
 if __name__ == "__main__":
-    streak, wait, ease = 0, 0, 2.5
-    for rating in ("good", "good", "hard", "good"):
-        streak, wait, ease = schedule(streak, wait, ease, rating)
-        print(streak, wait, ease)
 
-    try:
-        schedule(streak, wait, ease, "banana")
-    except ValueError as error:
-        print("refused:", error)
+    print(replay([("2026-12-01", "good"), ("2026-12-02", "good")]))
+    print(review_state(70))
+    print(review_state(999))
