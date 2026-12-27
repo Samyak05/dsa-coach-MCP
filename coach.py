@@ -112,6 +112,8 @@ def due_today(today=None):
         streak, wait, ease, next_date = review_state(problem_number)
         if next_date <= today:
             due.append((problem_number, next_date))
+        
+    due.sort(key=lambda pair: pair[1])
     return due
 
 

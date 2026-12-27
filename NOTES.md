@@ -53,6 +53,7 @@ This split is the main design idea in the project. Dates must be right every tim
 | **MCP** | Model Context Protocol, a standard way to connect AI apps to other programs |
 | **Tool** | A function that Claude is allowed to call |
 | **Test** | Code that checks whether your other code is right |
+| **Pure function** | A function that only uses its inputs and returns a result, without touching a database, a file or the screen |
 
 ---
 
@@ -132,6 +133,98 @@ print("  Good ".strip().lower())
 It prints `good`.
 
 **`if __name__ == "__main__":`.** Importing a file runs every line in it. Python sets `__name__` to `"__main__"` when you run a file directly, and to the file's name (such as `"coach"`) when another file imports it. So lines under this `if` run only when you run the file yourself. Put test code there, so it doesn't run when the server imports the file.
+
+### More Python, learnt in Phase 2
+
+These examples use your own `coach.py`.
+
+**Returning several values.** `schedule` returns three values at once, and you can catch them in three names. A `*` in a call spreads a group of values out into separate inputs:
+
+```python
+from coach import schedule
+
+streak, wait, ease = schedule(2, 6, 2.5, "hard")
+print(streak, wait, ease)
+
+state = (2, 6, 2.5)
+print(schedule(*state, "good"))
+```
+
+It prints `3 7 2.35`, then `(3, 15, 2.5)`. The same idea works in a loop: `for attempted_on, rating in history:` takes each pair apart.
+
+**Decimals are not exact.** Computers store decimals in binary, so small errors appear and build up:
+
+```python
+print(0.1 + 0.2)
+print(2.5 - 0.15 - 0.15 - 0.15)
+print(round(2.5 - 0.15 - 0.15 - 0.15, 2))
+print(round(12.5), round(13.5))
+```
+
+It prints `0.30000000000000004`, `2.0500000000000003`, `2.05`, then `12 14`. That's why `schedule` rounds the ease to 2 places and the wait to whole days. The last line shows that a number exactly halfway goes to the even neighbour.
+
+**Pure functions.** `schedule` and `replay` only use their inputs and only return a result: no database, no printing. The same inputs always give the same answer, so they're easy to test.
+
+**A default value is worked out once,** when Python reads the `def` line, not on every call. So a default that must be fresh each time starts as `None`:
+
+```python
+def due_today(today=None):
+    if today is None:
+        today = date.today()
+```
+
+With `today=date.today()` in the `def` line, a server running for a week would still think it's the day it started.
+
+**Sorting by one part of each item.** `due` holds pairs of problem number and date:
+
+```python
+from datetime import date
+
+due = [(70, date(2029, 1, 4)), (187, date(2028, 8, 10))]
+due.sort()
+print(due)
+due.sort(key=lambda pair: pair[1])
+print(due)
+```
+
+The first sort compares the first item, the number, so 70 stays first. The second compares `pair[1]`, the date, so 187 (August 2028) comes first. `lambda pair: pair[1]` is a one-line function with no name: give it a pair, and it returns the date.
+
+### Testing with `unittest`
+
+A test states the answer you expect, and Python checks it for you. This is part of your `test_coach.py`:
+
+```python
+import unittest
+from coach import schedule
+
+
+class TestSchedule(unittest.TestCase):
+    def test_again_resets(self):
+        self.assertEqual(schedule(3, 16, 2.5, "again"), (0, 1, 2.3))
+
+    def test_bad_input(self):
+        with self.assertRaises(ValueError):
+            schedule(3, 16, 2.5, "banana")
+
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+- Each test is a method whose name starts with `test_`, inside a class based on `unittest.TestCase`.
+- `assertEqual(actual, expected)` fails if the two differ. `with self.assertRaises(ValueError):` fails if the code inside does *not* raise that error.
+- Run every test with `python3 -m unittest -v`, or one with `python3 -m unittest -v test_coach.TestSchedule.test_again_resets`.
+
+A failing test shows both values. Expecting the old "hard" rule gives:
+
+```
+AssertionError: Tuples differ: (3, 7, 2.35) != (3, 15, 2.35)
+```
+
+Two rules:
+
+1. **Work out the expected value by hand.** If you copy what the code prints, the test passes even when the code is wrong.
+2. **A test must be able to fail.** Ask what it would show if the code were broken. `[]` from `due_today` proved nothing until it could be asked about a day when something was due.
 
 ---
 
@@ -229,6 +322,30 @@ It prints `[('Dune',)]`. `":memory:"` makes a database that exists only while th
 | `Cannot operate on a closed database` | The connection was used after `close()` |
 
 **A trap with `with`.** `with sqlite3.connect("x.db") as db:` commits for you at the end of the block, but it does **not** close the connection. You still need `db.close()`.
+
+### More SQL, learnt in Phase 2
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE attempts (id INTEGER PRIMARY KEY, attempted_on TEXT, problem_number INTEGER, rating TEXT)")
+db.executemany("INSERT INTO attempts (attempted_on, problem_number, rating) VALUES (?, ?, ?)", [
+    ("2026-12-24", 70, "good"),
+    ("2026-12-24", 20, "good"),
+    ("2026-12-25", 70, "again"),
+])
+print(db.execute("SELECT DISTINCT problem_number FROM attempts").fetchall())
+print(db.execute("SELECT attempted_on, rating FROM attempts WHERE problem_number = ? ORDER BY attempted_on, id", (70,)).fetchall())
+db.close()
+```
+
+It prints `[(70,), (20,)]`, then `[('2026-12-24', 'good'), ('2026-12-25', 'again')]`.
+
+- **`SELECT DISTINCT`** gives each value once, even though 70 appears twice.
+- **Each row is a tuple, even with one column:** `(70,)`, not `70`. Use `row[0]` to get the number.
+- **Name the columns you need** instead of `*`, so each row holds only those, in that order.
+- **`ORDER BY` with two columns:** sort by the first, and use the second only when the first is equal. Without an `ORDER BY`, SQLite promises no order at all, and it promises none among rows that tie.
 
 ---
 
@@ -348,6 +465,32 @@ print(start + timedelta(days=15))
 
 It prints `2027-01-05`. Dates written as year-month-day also sort correctly as plain text, so SQLite can compare them.
 
+The database stores dates as text, so turn them back into dates before doing maths. Dates compare like numbers:
+
+```python
+from datetime import date, timedelta
+
+last = date.fromisoformat("2026-12-24")
+print(last + timedelta(days=16))
+print(date(2028, 8, 10) <= date(2029, 1, 4))
+```
+
+It prints `2027-01-09`, then `True`.
+
+### How our code uses the recipe
+
+Nothing about the schedule is saved. Each time it's needed, the code replays the ratings:
+
+```
+due_today()                  for every problem: is its next date on or before today?
+  └─ review_state(70)        reads problem 70's attempts, oldest first
+       └─ replay(history)    starts at 0, 0, 2.5 and calls schedule once per attempt
+            └─ schedule()    applies one rating
+```
+
+- **Why replay instead of saving the dates?** The attempts are the only record, so nothing can disagree with them, and a rule change (like the ×1.2 for "hard") updates every date by itself.
+- **Order of the due list:** most overdue first. The ease already decides how often a problem returns, so sorting by ease would count difficulty twice. A problem you've never tried isn't in the database, so the list only holds reviews.
+
 ---
 
 ## 6. MCP
@@ -378,7 +521,7 @@ Claude never touches the database. It can only call the tools you offer, which k
 
 | Tool | What it does |
 |---|---|
-| `log_attempt` | Saves one attempt and sets the next review date |
+| `log_attempt` | Saves one attempt. The next review date is worked out from the attempts when needed |
 | `due_today` | Lists the problems to review now |
 | `get_history` | Returns past attempts, for all topics or one |
 

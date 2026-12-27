@@ -131,6 +131,8 @@ Once, in `RATINGS` at the top of `coach.py`. The check uses it now, and the sche
 
 ## Phase 2 · Schedule reviews
 
+**Summary:** `coach.py` works out when each problem is due by replaying its ratings through a simplified SM-2 schedule, and lists the due problems, most overdue first. Nothing about the schedule is saved. `test_coach.py` checks it with values worked out by hand.
+
 ### Step 1 · The `schedule` function
 
 **What it does:** `schedule(streak, wait, ease, rating)` takes a problem's current state and a new rating, and returns the new streak, wait and ease. It doesn't touch the database.
@@ -204,6 +206,23 @@ The problem numbers come from the attempts table, so every problem has at least 
 - **`[]` proved nothing.** Nothing in my data was due, so I couldn't tell a working function from a broken one. Fix: the `today` input, then I checked the day before a due date, the day itself and a later year.
 - **`NameError: datetime`.** I used `datetime.now()`, which wasn't imported, and it also includes the time of day, which can't be compared with a date. Fix: `date.today()`.
 - **The input was ignored.** An old `today = date.today()` line further down replaced whatever I passed in, so asking about 2030 still gave `[]`. Fix: deleted it. The new input caught this bug straight away.
+
+### Step 5 · The order of the due list
+
+**What it does:** `due_today` sorts the due problems by their next date, earliest first, with `due.sort(key=lambda pair: pair[1])`.
+
+**1. Why most overdue first, and not the hardest problems first?**
+Ease already decides how often a problem returns, so I order the due list by date, to stop overdue ones being left behind. Sorting by ease would count difficulty twice.
+
+**2. Where do new problems go?**
+They aren't in the list. A problem I've never tried has no attempts, so it isn't in the database. The list only holds reviews, and choosing a new problem is a separate decision I make with Claude.
+
+**3. How do you sort by the date?**
+Each item is a pair of problem number and date. `key=lambda pair: pair[1]` tells `sort` to compare the date. Without a key, Python compares the first item, the number.
+
+**4. What problems did you hit, and how did you fix them?**
+- **The sort was inside the loop.** The result was still right, because the last pass sorted the full list, but it sorted once per problem instead of once. Fix: moved it out of the loop, next to `return`.
+- **My data couldn't show the sort working,** because the database already returned the problems in date order. Fix: checked on a copy with a problem that the database returns last but that is due first.
 
 ---
 

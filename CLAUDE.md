@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a learning project for the user's resume. They are new to this stack and must be able to explain every line in interviews.
 
 - Don't write or fix `coach.py`, `server.py` or `test_coach.py` unless they explicitly ask. Explain the idea in plain words, set one small task, give hints first, then review what they wrote.
-- If an example is needed, use a different subject (`NOTES.md` uses books) so their own task stays unsolved.
+- Explain using their own code (`coach.py`, `due`, `review_state` and so on), not made-up examples like books: they asked for this on 27 December 2026. Showing the line that's needed is fine; they still type it into the file and explain it.
 - Tick a box in `PLAN.md` only when the part works and the user has explained it.
 - After each step, add its interview questions to `INTERVIEW_NOTES.md` under its phase and step, with short answers to say out loud. Always include any problem hit and how it was fixed, and move answered questions out of "Still to answer".
 - After each phase, update `NOTES.md`, which teaches concepts; interview questions don't go there. Run any code sample before adding it. Leave section 9, "My own words", for the user to write unless they ask.
