@@ -33,19 +33,19 @@ We build from right to left: data first, Claude last. Each part works on its own
 
 ## How long it will take
 
-**Updated 24 December 2026, after Phase 1.** Phases 0 and 1 took about 6-7 hours, against an estimate of 7-10, so the rest is estimated a little below the first estimate. Phase 3 is the least certain, because it means installing and connecting new software.
+**Updated 27 December 2026, after Phase 2.** Phases 0 and 1 took about 6-7 hours and Phase 2 about 5-6, so about 11-13 hours so far. Phase 2 ran about an hour over its estimate, so Phase 3 goes back to its first estimate. It's also the least certain phase, because it means installing and connecting new software.
 
 | Phase | First estimate | Now |
 |---|---|---|
 | 0. Understand and set up | 2-3 hours | done |
 | 1. Save attempts | 5-7 hours | done: 0 and 1 took about 6-7 hours |
-| 2. Schedule reviews | 5-7 hours | 4-5 hours |
-| 3. Connect Claude | 5-7 hours | 4-6 hours |
+| 2. Schedule reviews | 5-7 hours | done: about 5-6 hours |
+| 3. Connect Claude | 5-7 hours | 5-7 hours |
 | 4. Use it for real | 3-4 hours of fixes, over 2 weeks | 2-3 hours of fixes, over 2 weeks |
 | 5. Make it ready to show | 5-7 hours | 4-5 hours |
-| **Total** | **25-35 hours** | **about 20-26 hours** |
+| **Total** | **25-35 hours** | **about 22-28 hours** |
 
-At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is finished **around 20-25 January 2027**. Phase 4's two weeks of real use can't be sped up, but you can write the README during them.
+At 1-2 hours a day, Phase 3 is done in early January, and the project is finished **around 20-25 January 2027**. Phase 4's two weeks of real use can't be sped up, but you can write the README during them.
 
 ---
 
@@ -147,6 +147,7 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 | `mistake` and `lesson` are separate optional columns | "What do I keep getting wrong?" only needs to read mistakes |
 | From the third success, "hard" multiplies the wait by 1.2 instead of by the ease, as Anki does | In plain SM-2, "hard" gives the same next wait as "good", so a problem I struggled with still waited 15 days |
 | Ratings are checked in Python, after removing spaces and capital letters | "Good" clearly means good, so refusing it only causes a pointless retry. A clear Python message helps Claude fix a real mistake |
+| No automatic test for `due_today`; it's checked by hand with its `today` input | The date maths it relies on is tested in `schedule` and `replay`. A test would need a separate test database just for a loop, a comparison and a sort |
 | The due list is sorted most overdue first, not by lowest ease | The ease already decides how often a problem returns, so sorting by it would count difficulty twice and leave overdue problems behind |
 | Work out each problem's schedule from its attempts every time, instead of saving it | One record that can't disagree with itself, and a rule change updates every date. If it ever gets slow, add a table as a cache that can be rebuilt from the attempts |
 | No time taken, LeetCode difficulty or confidence score yet | Not needed for scheduling; add one only if real use shows we miss it |

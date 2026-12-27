@@ -564,6 +564,8 @@ In Phase 1, I built the storage layer for my DSA coach in Python with SQLite, us
 
 **Phase 2, how is the next review date chosen?**
 
+Nothing about the schedule is saved. Each time I need a problem's state, the coach replays all its past attempts, oldest first, through schedule(), which updates the streak, wait and ease after each rating. "again" resets the wait to 1 day and lowers the ease. Successes wait 1 day, then 6, then the previous wait times the ease, or times 1.2 for "hard". The next review date is the last attempt's date plus the final wait, and due_today() lists the problems due today or earlier, most overdue first.
+
 **Phase 3, what happens when I ask Claude a question?**
 
 **Phase 4, what broke and how did I fix it?**

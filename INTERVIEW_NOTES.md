@@ -201,7 +201,10 @@ Python works out a default value once, when it first reads the `def` line, not o
 **3. Why don't you check for a `None` date in `due_today`?**
 The problem numbers come from the attempts table, so every problem has at least one attempt and always has a next date.
 
-**4. What problems did you hit, and how did you fix them?**
+**4. Is `due_today` tested?**
+Not automatically, by choice. The date maths it relies on is tested in `schedule` and `replay`. `due_today` itself only loops, compares and sorts, and it reads the real database, so a test would need a separate test database. I checked it by hand with the `today` input: the day before a due date, the day itself and a later year. If I change it, I run those checks again.
+
+**5. What problems did you hit, and how did you fix them?**
 - **It printed nothing.** I called `due_today()` without `print`. Fix: print it.
 - **`[]` proved nothing.** Nothing in my data was due, so I couldn't tell a working function from a broken one. Fix: the `today` input, then I checked the day before a due date, the day itself and a later year.
 - **`NameError: datetime`.** I used `datetime.now()`, which wasn't imported, and it also includes the time of day, which can't be compared with a date. Fix: `date.today()`.
