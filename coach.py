@@ -98,8 +98,25 @@ def review_state(problem_number):
     db.close()
     return replay(rows)
 
-if __name__ == "__main__":
+def due_today(today=None):
+    if today is None:
+        today = date.today()
+    
+    db = connect()
+    questions = db.execute("SELECT DISTINCT problem_number FROM attempts").fetchall()
+    db.close()
 
-    print(replay([("2026-12-01", "good"), ("2026-12-02", "good")]))
-    print(review_state(70))
-    print(review_state(999))
+    due = []
+    for row in questions:
+        problem_number = row[0]
+        streak, wait, ease, next_date = review_state(problem_number)
+        if next_date <= today:
+            due.append((problem_number, next_date))
+    return due
+
+
+
+if __name__ == "__main__":
+    print(due_today())
+    print(due_today(date(2028, 8, 10)))
+    print(due_today(date(2029, 1, 4)))

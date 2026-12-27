@@ -79,7 +79,7 @@ At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is
 - [x] Write tests for it, including "again" and the lowest allowed ease
 - [x] Work out a problem's streak, wait, ease and next review date by replaying its attempts
 - [x] Test the replay with plain values, without the database
-- [ ] Write `due_today`, which lists the problems to review now
+- [x] Write `due_today`, which lists the problems to review now
 - [ ] Decide the order: overdue reviews first, or new problems first?
 
 **Done when:** the tests pass and the dates match your paper version.

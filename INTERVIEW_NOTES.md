@@ -186,6 +186,25 @@ The starting state, `(0, 0, 2.5, None)`. The loop runs zero times, and `None` me
 - **I got stuck writing it as one function** that reads the database, replays and works out the date. Fix: split it. I first turned my existing test loop into `replay`, then wrote `review_state` to call it.
 - **One problem in my fake data was due in 742 days.** It had 12 attempts on the same day from running the script repeatedly, and each counted as a review. That's not a bug for real use, where I log one attempt per review, but the schedule doesn't check whether a review happened early.
 
+### Step 4 · `due_today`
+
+**What it does:** `due_today(today=None)` gets each problem number once with `SELECT DISTINCT`, calls `review_state` for each, and keeps the problems whose next date is on or before `today`. With no input, `today` is the real date.
+
+**1. How do you check a function that depends on today's date?**
+I made the date an input. `due_today()` uses the real date, and `due_today(date(2028, 8, 10))` asks what would be due on that day. Without it I couldn't check anything: nothing logged today can be due today, so the answer was always `[]`, and a broken function returning `[]` would look the same.
+
+**2. Why `today=None` and not `today=date.today()` in the `def` line?**
+Python works out a default value once, when it first reads the `def` line, not on every call. The MCP server keeps running for days, so it would keep using the day the server started. With `None`, the function looks up the date each time it's called.
+
+**3. Why don't you check for a `None` date in `due_today`?**
+The problem numbers come from the attempts table, so every problem has at least one attempt and always has a next date.
+
+**4. What problems did you hit, and how did you fix them?**
+- **It printed nothing.** I called `due_today()` without `print`. Fix: print it.
+- **`[]` proved nothing.** Nothing in my data was due, so I couldn't tell a working function from a broken one. Fix: the `today` input, then I checked the day before a due date, the day itself and a later year.
+- **`NameError: datetime`.** I used `datetime.now()`, which wasn't imported, and it also includes the time of day, which can't be compared with a date. Fix: `date.today()`.
+- **The input was ignored.** An old `today = date.today()` line further down replaced whatever I passed in, so asking about 2030 still gave `[]`. Fix: deleted it. The new input caught this bug straight away.
+
 ---
 
 ## Still to answer
