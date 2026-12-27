@@ -77,7 +77,8 @@ At 1-2 hours a day, Phases 2 and 3 are done in early January, and the project is
 - [x] Work out three review dates by hand, on paper
 - [x] Write a function that takes a rating and returns the next wait in days
 - [x] Write tests for it, including "again" and the lowest allowed ease
-- [ ] Save the next review date with each attempt
+- [ ] Work out a problem's streak, wait, ease and next review date by replaying its attempts
+- [ ] Test the replay with plain values, without the database
 - [ ] Write `due_today`, which lists the problems to review now
 - [ ] Decide the order: overdue reviews first, or new problems first?
 
@@ -146,4 +147,5 @@ Add this only if Phase 4 shows that normal search misses useful notes. Allow 8-1
 | `mistake` and `lesson` are separate optional columns | "What do I keep getting wrong?" only needs to read mistakes |
 | From the third success, "hard" multiplies the wait by 1.2 instead of by the ease, as Anki does | In plain SM-2, "hard" gives the same next wait as "good", so a problem I struggled with still waited 15 days |
 | Ratings are checked in Python, after removing spaces and capital letters | "Good" clearly means good, so refusing it only causes a pointless retry. A clear Python message helps Claude fix a real mistake |
+| Work out each problem's schedule from its attempts every time, instead of saving it | One record that can't disagree with itself, and a rule change updates every date. If it ever gets slow, add a table as a cache that can be rebuilt from the attempts |
 | No time taken, LeetCode difficulty or confidence score yet | Not needed for scheduling; add one only if real use shows we miss it |
