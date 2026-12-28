@@ -86,11 +86,12 @@ At 1-2 hours a day, Phase 3 is done in early January, and the project is finishe
 
 ## Phase 3: Connect Claude
 
-- [ ] Install `python3-venv` and create a virtual environment
-- [ ] Install the MCP library for Python
-- [ ] Make a tiny server with one "hello" tool and call it from Claude Code
+- [x] Install `python3-venv` and create a virtual environment
+- [x] Install the MCP library for Python
+- [x] Make a tiny server with one "hello" tool and call it from Claude Code
 - [ ] Make `coach.py` find `coach.db` whichever folder it is started from
 - [ ] Add the real tools: `log_attempt`, `due_today`, `get_history`
+- [ ] Make Claude see the error message when a tool refuses an input, such as a bad rating. The MCP library hides the text of ordinary errors like `ValueError` and only says the tool failed
 - [ ] Add type hints to the tool functions, so Claude is told what type each input is (today `rating=None` fails with an unclear `AttributeError`)
 - [ ] Write clear tool descriptions, because Claude chooses tools by reading them
 - [ ] Write the coaching rules: hints only, never the full solution

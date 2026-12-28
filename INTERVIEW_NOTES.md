@@ -229,6 +229,40 @@ Each item is a pair of problem number and date. `key=lambda pair: pair[1]` tells
 
 ---
 
+## Phase 3 · Connect Claude
+
+### Step 1 · A virtual environment and the MCP library
+
+**What it does:** `.venv/` is a private Python for this project, and `requirements.txt` lists the one library it needs, `mcp>=2,<3`.
+
+**1. Why a virtual environment?**
+Phase 3 needs a library that isn't part of Python. Debian blocks installing libraries into the system Python, because its own tools depend on it. A virtual environment is a separate copy, just for this project: whatever I install stays in `.venv/`, and if it breaks I delete the folder and create it again.
+
+**2. What is `requirements.txt` for, and why `>=2,<3`?**
+It lists what the project needs, so anyone can set it up with `pip install -r requirements.txt`. `.venv/` stays out of git because it can be rebuilt from this file. The pin allows any version 2 but not 3, because a new major version can break code: version 2 itself renamed `FastMCP` to `MCPServer`, so v1 tutorials fail with `ModuleNotFoundError`.
+
+**3. What problems did you hit, and how did you fix them?**
+- **`python3 -m venv` failed** on this machine, because Debian ships the venv part of Python as a separate package. Fix: `sudo apt install python3-venv`.
+- **Most tutorials use the old library.** They import `FastMCP` from `mcp.server.fastmcp`, which doesn't exist in version 2. Fix: I followed the current documentation and use `from mcp.server import MCPServer`.
+
+### Step 2 · A first "hello" tool
+
+**What it does:** `server.py` creates an `MCPServer` with one tool, `hello(name)`, and runs it over stdio. Claude Code starts it with the venv's Python and calls the tool.
+
+**1. What happens when Claude calls your tool?**
+Claude Code starts `server.py` and asks which tools it has. My server answers with each tool's name, description and inputs. When Claude decides to use one, Claude Code sends the call over stdio, my function runs, and the return value goes back to Claude.
+
+**2. How does Claude know what a tool does and what to pass?**
+From my code. The docstring becomes the tool's description, and the type hints become the input rules: `name: str` tells Claude that `name` is required text. A call without `name` is refused before my function runs.
+
+**3. What is stdio, and why can't the server print?**
+Standard input and output. Claude Code writes requests to the server's input and reads answers from its output. A `print` puts text that isn't a message on that channel, and the client reports `Failed to parse JSONRPC message`. Debug output goes to `sys.stderr` instead.
+
+**4. Why register it with absolute paths and the venv's Python?**
+Claude Code starts the server itself, maybe from another folder, so relative paths could point to the wrong place. The system Python doesn't have the `mcp` library, only the venv does.
+
+---
+
 ## Still to answer
 
 - How does Claude decide which tool to call? *(Phase 3)*
