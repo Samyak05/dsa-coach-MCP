@@ -261,11 +261,46 @@ Standard input and output. Claude Code writes requests to the server's input and
 **4. Why register it with absolute paths and the venv's Python?**
 Claude Code starts the server itself, maybe from another folder, so relative paths could point to the wrong place. The system Python doesn't have the `mcp` library, only the venv does.
 
+### Step 3 · Finding `coach.db` from any folder
+
+**What it does:** `DB_PATH = Path(__file__).parent / "coach.db"` builds the database path from where `coach.py` is, and `connect()` uses it.
+
+**1. Why not just `sqlite3.connect("coach.db")`?**
+A name without a folder is looked up in the folder the program was started from. Claude Code may start the server somewhere else, for example if the tool is registered for every folder. SQLite would then quietly create a new, empty database there: no error, `due_today` returns nothing, and my attempts end up split across several files.
+
+**2. What is `__file__`?**
+A variable Python sets in every file, holding that file's own path. `.parent` gives its folder, and `pathlib` joins paths with `/`.
+
+**3. How did you check it?**
+I ran `coach.py` from the folder above the project and checked that no `coach.db` appeared there.
+
+### Step 4 · The three real tools
+
+**What it does:** `server.py` offers `due_today`, `get_history(topic=None)` and `log_attempt(problem_number, title, topic, rating, mistake=None, lesson=None)`. Each one calls a function in `coach.py` and turns the result into dictionaries with named fields.
+
+**1. Why does `server.py` turn tuples into dictionaries?**
+A plain tuple reached Claude as loose values, such as `187` and `"2028-08-10"`, with nothing saying what they were. A dictionary gives each value a name, such as `{"problem_number": 187, "next_date": "2028-08-10"}`. `coach.py` stays as it is, and `server.py` only shapes the result for Claude.
+
+**2. Why `import coach` and not `from coach import due_today`?**
+The tool's name comes from the function name, so my tool is also called `due_today`. With `from coach import due_today`, my tool would replace the imported function, and calling it would call itself.
+
+**3. How does Claude decide which tool to call?**
+It reads each tool's description, which is my docstring, and its inputs, which come from my type hints. So the docstring says what the tool returns and when to use it, for example "when the user asks what to practise today". For `log_attempt`, it also lists the valid ratings and says to ask for a rating rather than guess one.
+
+**4. What does Claude see when an input is wrong?**
+The library hides the text of ordinary errors like `ValueError`, so Claude only saw "Error executing tool". I catch the `ValueError` from `save_attempt` and raise the library's `ToolError` with the same message. Claude then sees "rating must be one of ('again', 'hard', 'good', 'easy'), got 'banana'" and can ask for a valid rating. Wrong types, such as text instead of a number, are refused by the library before my code runs, because of the type hints.
+
+**5. Why does `log_attempt` return the next review date?**
+So Claude can tell me straight away when the problem comes back. After saving, `review_state` replays all attempts at that problem, including the new one.
+
+**6. What problems did you hit, and how did you fix them?**
+- **I didn't know what each history row contained.** `SELECT *` gives all 8 columns in table order. Fix: unpack the row in the `for` line, using `_` for the `id` I skip.
+- **`history.append()` had nothing inside.** Fix: append the dictionary.
+
 ---
 
 ## Still to answer
 
-- How does Claude decide which tool to call? *(Phase 3)*
 - What was the hardest bug? *(Phase 4)*
 - What if someone reviews a problem before it's due? *(Phase 4)*
 - What would you change if 10,000 people used it? *(Phase 5)*

@@ -1,11 +1,13 @@
 import sqlite3
 from datetime import date, timedelta
+from pathlib import Path
 
+DB_PATH = Path(__file__).parent / "coach.db"
 RATINGS = ("again", "hard", "good", "easy")
 
 
 def connect():
-    db = sqlite3.connect("coach.db")
+    db = sqlite3.connect(DB_PATH)
 
     db.execute("""
             CREATE TABLE IF NOT EXISTS attempts(
@@ -44,10 +46,10 @@ def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None
 def get_attempts(topic=None):
     db = connect()
     if topic is None:
-        rows = db.execute("SELECT * FROM attempts").fetchall()
+        rows = db.execute("SELECT * FROM attempts ORDER BY attempted_on, id").fetchall()
     else:
         topic = topic.strip()
-        rows = db.execute("SELECT * FROM attempts WHERE topic = ?", (topic,)).fetchall()
+        rows = db.execute("SELECT * FROM attempts WHERE topic = ? ORDER BY attempted_on, id", (topic,)).fetchall()
     db.close()
     return rows
 
