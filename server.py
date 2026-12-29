@@ -23,11 +23,15 @@ def get_history(topic: str | None = None) -> list[dict]:
     """Return the user's past coding problem attempts, including mistakes and lessons.
 
     Call this when the user asks about their past practice or weak areas.
-    Pass a topic (such as "DP") to filter, or leave it out to get everything.
+    Pass a topic (such as "Sliding Window") to filter, or leave it out to get everything.
     An empty list means no matching attempts were found.
     """
+    try:
+        rows = coach.get_attempts(topic)
+    except ValueError as error:
+        raise ToolError(str(error))
+    
     history = []
-    rows = coach.get_attempts(topic)
     for _, attempted_on, problem_number, title, row_topic, rating, mistake, lesson in rows:
         history.append({
             "attempted_on": attempted_on,
@@ -49,7 +53,7 @@ def log_attempt(problem_number: int, title: str, topic: str, rating: str,
     Call this when the user says they tried a problem.
     rating must be one of: again (couldn't solve it), hard, good, easy.
     If the user didn't give a rating, ask them for one. Don't guess it.
-    Use the same topic spelling as earlier attempts, such as "DP".
+    Topic must be one of: Arrays, Two Pointers, Sliding Window, Stack, Queue, Binary Search, Linked List, Trees, Tries, Heap / Priority Queue, Recursion, Backtracking, Graphs, Advanced Graphs, 1-d DP, 2-d DP, Greedy, Intervals, Math & Geometry, Bit Manipulation.
     mistake and lesson are optional: what went wrong, and what to remember.
     """
     try:

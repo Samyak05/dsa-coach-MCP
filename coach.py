@@ -3,6 +3,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "coach.db"
+
+TOPICS = ("Arrays", "Two Pointers", "Sliding Window", "Stack", "Queue", "Binary Search", "Linked List", "Trees", "Tries", "Heap / Priority Queue", "Recursion", "Backtracking", "Graphs", "Advanced Graphs", "1-d DP", "2-d DP", "Greedy", "Intervals", "Math & Geometry", "Bit Manipulation")
+
 RATINGS = ("again", "hard", "good", "easy")
 
 
@@ -24,6 +27,13 @@ def connect():
     return db
 
 
+def clean_topic(topic):
+    for name in TOPICS:
+        if  name.lower() == topic.strip().lower():
+            return name
+    raise ValueError(f"topic must be one of {TOPICS}, got '{topic}'")
+
+
 def clean_rating(rating):
     rating = rating.strip().lower()
     if rating not in RATINGS:
@@ -32,7 +42,7 @@ def clean_rating(rating):
 
 
 def save_attempt(problem_number, title, topic, rating, mistake=None, lesson=None):
-    topic = topic.strip()
+    topic = clean_topic(topic)
     rating = clean_rating(rating)
     
     db = connect()
@@ -48,7 +58,7 @@ def get_attempts(topic=None):
     if topic is None:
         rows = db.execute("SELECT * FROM attempts ORDER BY attempted_on, id").fetchall()
     else:
-        topic = topic.strip()
+        topic = clean_topic(topic)
         rows = db.execute("SELECT * FROM attempts WHERE topic = ? ORDER BY attempted_on, id", (topic,)).fetchall()
     db.close()
     return rows

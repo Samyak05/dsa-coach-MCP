@@ -297,6 +297,24 @@ So Claude can tell me straight away when the problem comes back. After saving, `
 - **I didn't know what each history row contained.** `SELECT *` gives all 8 columns in table order. Fix: unpack the row in the `for` line, using `_` for the `id` I skip.
 - **`history.append()` had nothing inside.** Fix: append the dictionary.
 
+### Step 5 · A fixed list of topics
+
+**What it does:** `TOPICS` in `coach.py` holds 20 topic names, based on the NeetCode 150 categories. `clean_topic` matches what it's given against them, ignoring capitals and spaces, and returns the official spelling. It's used when saving and when filtering the history.
+
+**1. Why a fixed list of topics?**
+At the start of a new chat, Claude doesn't know which topic names I used before. Capitals were already handled by `COLLATE NOCASE`, but different words weren't: "DP" and "Dynamic Programming" would be saved as two topics, and filtering by one would miss the other. With a fixed list, the check happens in my code, the docstring shows Claude the names, and a wrong one comes back as a clear error.
+
+**2. Why not put both "DP" and "Dynamic Programming" on the list?**
+Then they would be two separate topics again. Each topic has exactly one name, and Claude maps what I say onto it.
+
+**3. Why does `clean_topic` return the name from the list, and not lower-case it like `clean_rating`?**
+So the database always holds the official spelling, such as "Sliding Window", whatever Claude sent.
+
+**4. What problems did you hit, and how did you fix them?**
+- **The `get_history` description still used "DP" as its example,** which the new list refuses. Fix: changed it to "Sliding Window".
+- **`get_history` read the database twice,** once inside `try` and once after it. Fix: one call, inside the `try`.
+- **The topic list in the docstring is a hand-made copy of `TOPICS`,** and a stray space had already crept in. Fix: corrected it. If they ever drift apart, the error message still shows Claude the real list.
+
 ---
 
 ## Still to answer

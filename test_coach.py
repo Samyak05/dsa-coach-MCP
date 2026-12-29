@@ -1,5 +1,5 @@
 import unittest
-from coach import schedule, replay
+from coach import schedule, replay, clean_topic
 from datetime import date
 
 class TestSchedule(unittest.TestCase):
@@ -40,6 +40,13 @@ class TestSchedule(unittest.TestCase):
         history = [("2026-12-01", "good"), ("2026-12-02", "good")]
         self.assertEqual(replay(history), (2, 6, 2.5, date(2026, 12, 8)))
         self.assertEqual(replay([]), (0, 0, 2.5, None))
+
+    def test_clean_topic_gives_official_spelling(self):
+        self.assertEqual(clean_topic(" sliding window "), "Sliding Window")
+
+    def test_clean_topic_refuses_unknown(self):
+        with self.assertRaises(ValueError):
+            clean_topic("DP")
 
 if __name__ == "__main__":
     unittest.main()
