@@ -98,7 +98,7 @@ At 1-2 hours a day, Phase 3 is done in early January, and the project is finishe
 
 **Done when:** you log an attempt by chatting, open a new chat, and Claude still knows about it.
 
-## Phase 4: Use it for real (2 weeks)
+## Phase 4: Use it for real (2 weeks, started 29 December 2026, ends about 12 January 2027)
 
 - [ ] Log every problem you practise
 - [ ] Keep a list of what annoys you or breaks
