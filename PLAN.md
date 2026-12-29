@@ -94,7 +94,7 @@ At 1-2 hours a day, Phase 3 is done in early January, and the project is finishe
 - [x] Make Claude see the error message when a tool refuses an input, such as a bad rating. The MCP library hides the text of ordinary errors like `ValueError` and only says the tool failed
 - [x] Add type hints to the tool functions, so Claude is told what type each input is (today `rating=None` fails with an unclear `AttributeError`)
 - [x] Write clear tool descriptions, because Claude chooses tools by reading them
-- [ ] Write the coaching rules: hints only, never the full solution
+- [x] Write the coaching rules: hints only, never the full solution
 
 **Done when:** you log an attempt by chatting, open a new chat, and Claude still knows about it.
 

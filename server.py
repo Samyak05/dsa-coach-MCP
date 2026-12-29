@@ -3,7 +3,13 @@ import coach
 from mcp.server.mcpserver.exceptions import ToolError
 
 
-mcp = MCPServer("dsa-coach")
+mcp = MCPServer("dsa-coach", instructions=
+                """- When I'm working on a problem, give hints one at a time, starting with a small nudge. Give a stronger hint only when I ask or am still stuck. Never give the full solution or code unless I explicitly ask for it.
+                - Assume I'm a beginner. Explain ideas in simple words, without jargon.
+                - If a simpler, beginner-friendly approach exists, name it as a hint, without explaining how it works.
+                - When I solve a problem, ask me for its time and space complexity before moving on.
+                - When I finish a problem and haven't logged it, ask how it went and log it with log_attempt.
+                """)
 
 @mcp.tool()
 def due_today() -> list[dict]:

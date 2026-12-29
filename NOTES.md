@@ -521,11 +521,89 @@ Claude never touches the database. It can only call the tools you offer, which k
 
 | Tool | What it does |
 |---|---|
-| `log_attempt` | Saves one attempt. The next review date is worked out from the attempts when needed |
+| `log_attempt` | Saves one attempt and returns its next review date, worked out from the attempts |
 | `due_today` | Lists the problems to review now |
 | `get_history` | Returns past attempts, for all topics or one |
 
-*Added in Phase 3: the real server code, how to connect it, and the problems we hit.*
+### The real server, in your `server.py`
+
+```python
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+import coach
+
+mcp = MCPServer("dsa-coach", instructions="""- When I'm working on a problem, give hints one at a time...""")
+
+
+@mcp.tool()
+def due_today() -> list[dict]:
+    """Return the coding problems due for review today or overdue, most overdue first.
+
+    Call this when the user asks what to practise or review today."""
+    results = []
+    for problem_number, next_date in coach.due_today():
+        results.append({"problem_number": problem_number, "next_date": next_date})
+    return results
+
+
+if __name__ == "__main__":
+    mcp.run()
+```
+
+| Part | What it does |
+|---|---|
+| `MCPServer("dsa-coach", instructions=...)` | Creates the server. `instructions` is sent to Claude whenever the server is connected: the coaching rules live here |
+| `@mcp.tool()` | A **decorator**: a line starting with `@` that hands the function below it to something else. Here it registers the function as a tool. The tool's name is the function's name |
+| The docstring | Becomes the tool's description. Claude decides *when* to call a tool from this text alone |
+| Type hints (`topic: str \| None = None`) | Become the input rules. Wrong types are refused before your code runs, and `= None` makes an input optional |
+| Returning dictionaries | Each value reaches Claude with a name. A plain tuple arrives as loose values. Dates are turned into text by the library |
+| `mcp.run()` | Starts the server on **stdio**: it reads requests from its input and writes answers to its output |
+
+**Version 2 renamed things.** Older tutorials use `from mcp.server.fastmcp import FastMCP`, which fails with `ModuleNotFoundError` in version 2.
+
+### Errors that reach Claude
+
+The library hides the text of ordinary errors. A `ValueError` reaches Claude only as "Error executing tool log_attempt". To pass the message on, catch it and raise the library's `ToolError`:
+
+```python
+try:
+    coach.save_attempt(problem_number, title, topic, rating, mistake, lesson)
+except ValueError as error:
+    raise ToolError(str(error))
+```
+
+Claude then sees "rating must be one of ('again', 'hard', 'good', 'easy'), got 'banana'" and can fix its call.
+
+### Never `print` in the server
+
+The server's output *is* the message channel. A `print` puts text on it that isn't a message, and the client reports `Failed to parse JSONRPC message`. For debug output use `print("...", file=sys.stderr)`. `print` in `coach.py` is safe only under `if __name__ == "__main__":`.
+
+### Setting it up
+
+```bash
+sudo apt install python3-venv           # once per machine, on Debian
+python3 -m venv .venv                   # a private Python for this project
+source .venv/bin/activate               # in every new terminal
+python -m pip install -r requirements.txt
+claude mcp add dsa-coach -- /full/path/.venv/bin/python /full/path/server.py
+```
+
+- **Virtual environment:** Debian blocks installing libraries into the system Python, so the project gets its own copy in `.venv/`. It stays out of git; `requirements.txt` (`mcp>=2,<3`) rebuilds it.
+- **Absolute paths and the venv's Python,** because Claude Code starts the server itself, maybe from another folder, and only the venv has the `mcp` library.
+- **Restart Claude Code after changing `server.py`.** The server is started once per session.
+
+### Finding the database from any folder
+
+`sqlite3.connect("coach.db")` looks in the folder the program was *started from*, and quietly creates an empty database if there's none. So `coach.py` builds the path from its own location:
+
+```python
+from pathlib import Path
+
+DB_PATH = Path(__file__).parent / "coach.db"
+print(Path("/home/me/dsa-coach-MCP/coach.py").parent / "coach.db")
+```
+
+The `print` line shows how it works and prints `/home/me/dsa-coach-MCP/coach.db`. `__file__` is the path of the current file, `.parent` is its folder, and `/` joins paths.
 
 ---
 

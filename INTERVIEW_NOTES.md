@@ -231,6 +231,8 @@ Each item is a pair of problem number and date. `key=lambda pair: pair[1]` tells
 
 ## Phase 3 · Connect Claude
 
+**Summary:** `server.py` offers three MCP tools, `log_attempt`, `due_today` and `get_history`, which call `coach.py`. Claude Code starts it over stdio. Its instructions hold the coaching rules, and inputs that `coach.py` refuses reach Claude as clear error messages. An attempt logged in one chat is still there in a new one.
+
 ### Step 1 · A virtual environment and the MCP library
 
 **What it does:** `.venv/` is a private Python for this project, and `requirements.txt` lists the one library it needs, `mcp>=2,<3`.
@@ -308,12 +310,33 @@ At the start of a new chat, Claude doesn't know which topic names I used before.
 Then they would be two separate topics again. Each topic has exactly one name, and Claude maps what I say onto it.
 
 **3. Why does `clean_topic` return the name from the list, and not lower-case it like `clean_rating`?**
-So the database always holds the official spelling, such as "Sliding Window", whatever Claude sent.
+So the database always holds the official spelling, such as "Sliding Window", whatever Claude sent. For example, "two pointers" is saved as "Two Pointers".
 
-**4. What problems did you hit, and how did you fix them?**
+**4. If "DP" is refused, what happens when you say "I solved a DP problem"?**
+Nothing goes wrong. Saying "DP" in the chat is fine: only the value Claude passes as `topic` is checked. Claude reads the list in the description and sends "1-d DP" or "2-d DP", depending on the problem. If it sent "DP" anyway, the error would show it the list, and it would retry with a valid name.
+
+**5. You solved a 1-D DP problem and said "DP". How does Claude know to log "1-d DP"?**
+It uses two things. The tool description lists the allowed names, so it knows "DP" alone isn't one of them and must choose "1-d DP" or "2-d DP". Then it uses what it knows about the problem. For Climbing Stairs (LeetCode 70), the answer for each step depends only on the two steps before it, so the table of answers is one row: 1-D. A problem like Unique Paths fills a grid: 2-D. This choice is Claude's judgement, not my code. My code only guarantees that the saved topic is one of the names on the list. If Claude can't tell, for example because it doesn't know the problem, it should ask me, and its reply after logging shows the topic it used, so I can correct it.
+
+**6. What problems did you hit, and how did you fix them?**
 - **The `get_history` description still used "DP" as its example,** which the new list refuses. Fix: changed it to "Sliding Window".
 - **`get_history` read the database twice,** once inside `try` and once after it. Fix: one call, inside the `try`.
 - **The topic list in the docstring is a hand-made copy of `TOPICS`,** and a stray space had already crept in. Fix: corrected it. If they ever drift apart, the error message still shows Claude the real list.
+
+### Step 6 · The coaching rules
+
+**What it does:** `MCPServer("dsa-coach", instructions=...)` holds five rules: hints one at a time and never the full solution unless I ask, simple words, name a simpler approach only as a hint, ask for time and space complexity after a solve, and log finished problems.
+
+**1. Where do the coaching rules live, and why there?**
+In the server's `instructions`, which Claude Code gives to Claude whenever the server is connected. They travel with the server, so they apply in any folder, unlike `CLAUDE.md`, which only applies in this project.
+
+**2. How did you check they work?**
+I asked for help with LeetCode 3. Claude gave one small hint, linked to my earlier mistake on that problem, and no code.
+
+**3. What problems did you hit, and how did you fix them?**
+- **One rule said "when *you* ask",** meaning Claude, instead of "when I ask". Fix: corrected it.
+- **Two rules said the same thing,** which could read as two different rules. Fix: merged them.
+- **"Tell me if a simpler approach exists" could turn into a full explanation,** breaking the hints-only rule. Fix: name the approach only, as a hint.
 
 ---
 
