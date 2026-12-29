@@ -646,6 +646,8 @@ Nothing about the schedule is saved. Each time I need a problem's state, the coa
 
 **Phase 3, what happens when I ask Claude a question?**
 
+In Phase 3, I turned my DSA coach into an MCP server so that Claude can use it directly. I exposed three tools: due_today lists problems to review, get_history returns past attempts with their mistakes and lessons, and log_attempt saves a new attempt and returns its next review date. Each tool is a thin wrapper around coach.py, using type hints to describe its inputs and a docstring to tell Claude when to call it. When I ask something like "what should I review today?", Claude reads the tool descriptions, picks due_today, Claude Code sends the call to my server over stdio, and my code reads coach.db and returns the answer, which Claude turns into a reply. If coach.py refuses an input, such as an unknown rating or topic, server.py turns the ValueError into a ToolError, so Claude sees the reason and can retry. Finally, I added coaching rules through the server's instructions, such as giving hints one at a time and not revealing solutions unless I ask.
+
 **Phase 4, what broke and how did I fix it?**
 
 ---

@@ -17,7 +17,7 @@ This is a learning project for the user's resume. They are new to this stack and
 Check `PLAN.md` for the current phase. There is no build or lint step.
 
 - Run: `python3 coach.py`. `coach.db` always lives next to `coach.py` (`DB_PATH`), whichever folder you start from.
-- MCP server: `server.py`, registered in Claude Code as `dsa-coach` (local scope) and started with `.venv/bin/python`. Restart Claude Code after changing it. Never `print` to stdout in it.
+- MCP server: `server.py`, registered in Claude Code as `dsa-coach` (user scope, so it works from any folder) and started with `.venv/bin/python`. Restart Claude Code after changing it. Never `print` to stdout in it.
 - After changing the table's columns: delete `coach.db`. `CREATE TABLE IF NOT EXISTS` won't change an existing table, and the data is made up until Phase 4.
 
 - Test: `python3 -m unittest -v` from the project folder. One test: `python3 -m unittest -v test_coach.TestSchedule.test_again_resets`.
