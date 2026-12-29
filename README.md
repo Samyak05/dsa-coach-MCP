@@ -210,6 +210,6 @@ Python 3, SQLite (standard library `sqlite3`), and the official [MCP Python SDK]
 
 ## Credits
 
-The idea came from a Reddit thread where someone asked how to use Claude for spaced repetition while preparing for DSA interviews. One reply shared [interview-coach-MCP](https://github.com/SarthakS8528/interview-coach-MCP), an MCP server that stores LeetCode attempts and searches past mistakes with embeddings. This project is my own, smaller take on the same idea, built from scratch with a focus on spaced repetition. No code was copied from it.
+The idea came from a [Reddit thread on r/leetcode](https://www.reddit.com/r/leetcode/s/rWVD8WdHva) where someone asked how to use Claude for spaced repetition while preparing for DSA interviews. One reply shared [interview-coach-MCP](https://github.com/SarthakS8528/interview-coach-MCP), an MCP server that stores LeetCode attempts and searches past mistakes with embeddings. This project is my own, smaller take on the same idea, built from scratch with a focus on spaced repetition. No code was copied from it.
 
 The scheduling is based on the SM-2 algorithm by Piotr Woźniak.
