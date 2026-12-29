@@ -112,7 +112,7 @@ At 1-2 hours a day, Phase 3 is done in early January, and the project is finishe
 - [x] Write the README: the problem, a diagram, how to run it
 - [x] Credit the Reddit thread that inspired it
 - [ ] Record a demo of about 2 minutes
-- [ ] Make the GitHub repo public, after checking that no personal data is included
+- [x] Make the GitHub repo public, after checking that no personal data is included
 - [x] Decide whether `CLAUDE.md`, `NOTES.md`, `INTERVIEW_NOTES.md` and `PLAN.md` stay in the public repo
 - [ ] Write 2-3 resume lines that claim only what you built
 - [ ] Do a mock interview about the project with Claude
